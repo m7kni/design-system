@@ -53,10 +53,6 @@ header nav a[aria-current="page"] {
   font-weight: var(--font-weight-medium);
 }
 
-.doc-prose a:hover {
-  color: var(--color-accent-hover);
-}
-
 .doc-sidebar li a {
   display: flex;
   align-items: center;
@@ -67,6 +63,10 @@ header nav a[aria-current="page"] {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   color: var(--color-fg-soft);
+}
+
+.doc-prose a:hover {
+  color: var(--color-accent-hover);
 }
 
 .doc-sidebar li a:hover {
@@ -297,7 +297,7 @@ details.frontmatter .code-block {
 
 @media (max-width: 840px) {
   .doc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     padding-block: var(--space-6) var(--space-12);
   }
@@ -311,17 +311,6 @@ details.frontmatter .code-block {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: var(--space-1);
-  }
-
-  .doc-prose a {
-    color: var(--color-bg-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    font-weight: var(--font-weight-medium);
-  }
-
-  .doc-prose a:hover {
-    color: var(--color-accent-hover);
   }
 
   .doc-sidebar li a {
