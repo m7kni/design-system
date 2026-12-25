@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "detail-page",
+  "title": "Detail Page",
+  "description": "Header, facts, tabs, content, and optional attention aside detail-page pattern.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/blocks/detail-page.tsx",
+      "content": "import type * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface DetailPageProps extends React.ComponentProps<\"article\"> {\n  /** Identity, status and primary action on a Deep teal background. */\n  header: React.ReactNode;\n  facts?: React.ReactNode;\n  stage?: React.ReactNode;\n  tabs?: React.ReactNode;\n  /** Supporting evidence, below the main content in a narrow pane. */\n  aside?: React.ReactNode;\n}\n\n/** Keep the record and its actions outside the panel that changes with each tab. */\nfunction DetailPage({\n  header,\n  facts,\n  stage,\n  tabs,\n  aside,\n  className,\n  children,\n  ...props\n}: DetailPageProps) {\n  return (\n    <article\n      data-slot=\"detail-page\"\n      className={cn(\n        \"@container/record mx-auto grid w-full max-w-7xl gap-4 text-md text-ink\",\n        className,\n      )}\n      {...props}\n    >\n      <header\n        data-slot=\"detail-page-header\"\n        data-surface=\"nav\"\n        className=\"relative isolate overflow-hidden rounded-xl bg-nav px-4 py-5 text-on-nav @2xl/record:px-[4cqw]\"\n      >\n        {header}\n      </header>\n      {facts && <div data-slot=\"detail-page-facts\">{facts}</div>}\n      {stage && <div data-slot=\"detail-page-stage\">{stage}</div>}\n      {tabs && (\n        <div data-slot=\"detail-page-tabs\" className=\"border-b border-border\">\n          {tabs}\n        </div>\n      )}\n      <div\n        className={cn(\n          \"grid min-w-0 gap-4\",\n          aside && \"@3xl/record:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @3xl/record:gap-10\",\n        )}\n      >\n        <div data-slot=\"detail-page-content\" className=\"min-w-0\">\n          {children}\n        </div>\n        {aside && (\n          <aside\n            data-slot=\"detail-page-aside\"\n            className=\"border-t border-border pt-4 @3xl/record:border-t-0 @3xl/record:border-l @3xl/record:pt-0 @3xl/record:pl-10\"\n          >\n            {aside}\n          </aside>\n        )}\n      </div>\n    </article>\n  );\n}\n\nexport { DetailPage };\n",
+      "type": "registry:component",
+      "target": "src/components/blocks/detail-page.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

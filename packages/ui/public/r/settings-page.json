@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "settings-page",
+  "title": "Settings Page",
+  "description": "A narrow form with a heading, description and actions.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/blocks/settings-page.tsx",
+      "content": "import type * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface SettingsPageProps extends React.ComponentProps<\"form\"> {\n  /** Scope and consequences of this group of changes. */\n  description?: React.ReactNode;\n  /** Submit, cancel and any save feedback. */\n  actions: React.ReactNode;\n}\n\n/** Keep related settings at reading width. The product owns validation and persistence. */\nexport function SettingsPage({\n  description,\n  actions,\n  className,\n  children,\n  ...props\n}: SettingsPageProps) {\n  return (\n    <form\n      data-slot=\"settings-page\"\n      className={cn(\"grid w-full max-w-2xl gap-4 text-md text-ink\", className)}\n      {...props}\n    >\n      {description && <div className=\"text-ink-muted\">{description}</div>}\n      {children}\n      <div className=\"flex flex-wrap items-center gap-3 border-t border-border pt-4\">{actions}</div>\n    </form>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "src/components/blocks/settings-page.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

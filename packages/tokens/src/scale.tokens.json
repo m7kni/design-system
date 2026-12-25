@@ -1,0 +1,152 @@
+{
+  "space": {
+    "1": {
+      "$value": "4px"
+    },
+    "2": {
+      "$value": "8px"
+    },
+    "3": {
+      "$value": "12px"
+    },
+    "4": {
+      "$value": "16px"
+    },
+    "5": {
+      "$value": "20px"
+    },
+    "6": {
+      "$value": "24px"
+    },
+    "8": {
+      "$value": "32px"
+    },
+    "12": {
+      "$value": "48px"
+    },
+    "16": {
+      "$value": "64px"
+    },
+    "$type": "dimension"
+  },
+  "radius": {
+    "$type": "dimension",
+    "status": {
+      "$value": "6px"
+    },
+    "control": {
+      "$value": "8px"
+    },
+    "group": {
+      "$value": "12px"
+    },
+    "container": {
+      "$value": "16px"
+    },
+    "overlay": {
+      "$value": "16px"
+    },
+    "full": {
+      "$value": "9999px"
+    }
+  },
+  "row": {
+    "$type": "dimension",
+    "table": {
+      "$value": "36px"
+    },
+    "quiet": {
+      "$value": "28px"
+    },
+    "narrow": {
+      "$value": "44px"
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": [
+          "Space Grotesk",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$value": [
+          "Space Grotesk",
+          "ui-monospace",
+          "monospace"
+        ]
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "2xs": {
+        "$value": "11px"
+      },
+      "xs": {
+        "$value": "12px"
+      },
+      "sm": {
+        "$value": "13px"
+      },
+      "md": {
+        "$value": "14px"
+      },
+      "lg": {
+        "$value": "15px"
+      },
+      "xl": {
+        "$value": "18px"
+      },
+      "2xl": {
+        "$value": "24px"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": {
+      "$value": "120ms"
+    },
+    "base": {
+      "$value": "160ms"
+    },
+    "slow": {
+      "$value": "200ms"
+    }
+  },
+  "tracking": {
+    "$type": "dimension",
+    "label": {
+      "$value": "0.01em"
+    }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "glide": {
+      "$value": [
+        0.22,
+        0.74,
+        0.3,
+        1
+      ]
+    }
+  }
+}

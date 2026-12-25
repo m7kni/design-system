@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "Compact semantic keyboard-key cap.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/kbd.tsx",
+      "content": "import type * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\n/** Compact semantic keyboard-key cap. Callers own the shortcut wording. */\nfunction Kbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd\"\n      className={cn(\n        \"inline-flex min-h-5 items-center rounded-sm border border-strong bg-surface px-1.5 font-sans text-xs font-semibold text-ink-soft\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Kbd };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

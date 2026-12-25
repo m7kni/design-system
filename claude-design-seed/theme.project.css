@@ -1,0 +1,125 @@
+/*
+ * @m7kni/ui theme entry.
+ * Layer 1: the generated semantic tokens (source of truth — never restated here).
+ * Layer 2: @theme inline aliases so Tailwind utilities and the shadcn component
+ *          vocabulary both resolve to the same variables at runtime (theme
+ *          switching works because values stay var() references).
+ */
+@import "tailwindcss";
+
+/* Brand font faces — Hanken Grotesk (UI) + JetBrains Mono (machine text).
+ * Variable fonts, one file per family/subset, weight range declared on the face.
+ * Both SIL OFL 1.1; fetched from Google Fonts (latin + latin-ext subsets). */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/hanken-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/hanken-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@import "./tokens.css";
+
+@theme inline {
+  /* fonts */
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+
+  /* system utility names: bg-canvas, text-ink, border-strong, text-ok, … */
+  --color-canvas: var(--color-bg-canvas);
+  --color-surface: var(--color-bg-surface);
+  --color-raised: var(--color-bg-raised);
+  --color-hover: var(--color-bg-hover);
+  --color-selected: var(--color-bg-selected);
+  --color-track: var(--color-bg-track);
+  --color-inverse: var(--color-bg-inverse);
+  --color-ink: var(--color-fg-default);
+  --color-ink-soft: var(--color-fg-soft);
+  --color-ink-muted: var(--color-fg-muted);
+  --color-ink-faint: var(--color-fg-faint);
+  --color-on-inverse: var(--color-fg-on-inverse);
+  --color-accent-soft: var(--color-bg-accent-soft);
+  --color-ok: var(--color-status-ok);
+  --color-warn: var(--color-status-warn);
+  --color-fail: var(--color-status-fail);
+  --color-strong: var(--color-border-strong);
+
+  /* shadcn component vocabulary → same tokens */
+  --color-background: var(--color-bg-canvas);
+  --color-foreground: var(--color-fg-default);
+  --color-card: var(--color-bg-surface);
+  --color-card-foreground: var(--color-fg-default);
+  --color-popover: var(--color-bg-raised);
+  --color-popover-foreground: var(--color-fg-default);
+  --color-primary: var(--color-bg-accent);
+  --color-primary-foreground: var(--color-fg-on-accent);
+  --color-secondary: var(--color-bg-hover);
+  --color-secondary-foreground: var(--color-fg-default);
+  --color-muted: var(--color-bg-hover);
+  --color-muted-foreground: var(--color-fg-muted);
+  --color-accent: var(--color-bg-hover);
+  --color-accent-foreground: var(--color-fg-default);
+  --color-destructive: var(--color-status-fail);
+  --color-destructive-foreground: var(--color-bg-canvas);
+  --color-border: var(--color-border-default);
+  --color-input: var(--color-border-strong);
+  --color-ring: var(--color-bg-accent);
+
+  /* type scale: Tailwind's stock text-* sizes are re-pointed onto the token
+     scale so `text-sm` means the system's 12.5px, not Tailwind's 14px.
+     text-md is the 13.5px body size. */
+  --text-2xs: var(--font-size-2xs);
+  --text-2xs--line-height: 1.4;
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: 1.45;
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: 1.5;
+  --text-md: var(--font-size-md);
+  --text-md--line-height: 1.5;
+  --text-base: var(--font-size-md);
+  --text-base--line-height: 1.55;
+  --text-lg: var(--font-size-lg);
+  --text-lg--line-height: 1.5;
+  --text-xl: var(--font-size-xl);
+  --text-xl--line-height: 1.4;
+  --text-2xl: var(--font-size-2xl);
+  --text-2xl--line-height: 1.3;
+
+  /* micro-label tracking (inline: the utility resolves the token at runtime) */
+  --tracking-label: var(--tracking-label);
+
+  /* radius: precise. Controls 3px, containers square, overlays 6px. */
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-overlay);
+  --radius-xl: var(--radius-overlay);
+}
+
+/* Tailwind's dark: variant follows the app's explicit theme attribute, not the
+ * OS directly. Apps own the attribute (and may set it from the system preference). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

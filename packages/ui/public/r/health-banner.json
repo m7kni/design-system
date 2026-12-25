@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "health-banner",
+  "title": "Health Banner",
+  "description": "Token-safe status banner for an AppShell subheader.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json",
+    "https://design.m7kni.io/r/status-word.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/blocks/health-banner.tsx",
+      "content": "import type * as React from \"react\";\n\nimport { StatusWord, type StatusWordStatus } from \"@/components/ui/status-word\";\nimport { cn } from \"@/lib/utils\";\n\nconst STATUS_RULE = {\n  ok: \"border-l-ok\",\n  warn: \"border-l-warn\",\n  fail: \"border-l-fail\",\n  running: \"border-l-running\",\n  queued: \"border-l-queued\",\n  retired: \"border-l-retired\",\n  info: \"border-l-info\",\n} as const;\n\n/** Show the issue and offer recovery beside it. */\nfunction HealthBanner({\n  status,\n  actions,\n  className,\n  children,\n  ...props\n}: React.ComponentProps<\"section\"> & {\n  status: StatusWordStatus;\n  actions?: React.ReactNode;\n}) {\n  return (\n    <section\n      data-slot=\"health-banner\"\n      className={cn(\n        \"flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border-l-4 bg-hover px-4 py-2\",\n        STATUS_RULE[status],\n        className,\n      )}\n      {...props}\n    >\n      <StatusWord status={status} />\n      <div className=\"min-w-0 text-md font-medium text-ink wrap-anywhere\">{children}</div>\n      {actions ? <div className=\"ml-auto flex flex-wrap items-center gap-2\">{actions}</div> : null}\n    </section>\n  );\n}\n\nexport { HealthBanner };\n",
+      "type": "registry:component",
+      "target": "src/components/blocks/health-banner.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

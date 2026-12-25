@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stage-track",
+  "title": "Stage Track",
+  "description": "Lifecycle stage track with complete, current, pending, and terminal states.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/blocks/stage-track.tsx",
+      "content": "import type * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface Stage {\n  label: string;\n  state: \"complete\" | \"current\" | \"pending\" | \"terminal\";\n}\n\nconst STAGE_TONES = {\n  complete: \"border-ok\",\n  current: \"border-primary font-bold text-primary\",\n  pending: \"border-dashed border-strong\",\n  terminal: \"border-double border-strong\",\n} as const;\n\n/** Keep the step and its state legible even when the track wraps. */\nfunction StageTrack({\n  stages,\n  className,\n  ...props\n}: React.ComponentProps<\"ol\"> & { stages: Stage[] }) {\n  return (\n    <ol\n      data-slot=\"stage-track\"\n      className={cn(\n        \"grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2\",\n        className,\n      )}\n      {...props}\n    >\n      {stages.map((stage) => (\n        <li\n          key={stage.label}\n          aria-current={stage.state === \"current\" ? \"step\" : undefined}\n          className={cn(\n            \"min-w-0 border-t-4 pt-2 text-md font-medium text-ink wrap-anywhere\",\n            STAGE_TONES[stage.state],\n          )}\n        >\n          {stage.label}\n          <span className=\"block text-sm font-normal text-ink-muted first-letter:uppercase\">\n            {stage.state}\n          </span>\n        </li>\n      ))}\n    </ol>\n  );\n}\n\nexport { StageTrack };\n",
+      "type": "registry:component",
+      "target": "src/components/blocks/stage-track.tsx"
+    }
+  ],
+  "type": "registry:block"
+}

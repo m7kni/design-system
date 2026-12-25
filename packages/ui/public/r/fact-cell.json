@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fact-cell",
+  "title": "Fact Cell",
+  "description": "One fact behind a row's status; a failed value carries shape, weight and underline.",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json",
+    "https://design.m7kni.io/r/status-word.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/fact-cell.tsx",
+      "content": "import { WarningIcon, WarningOctagonIcon } from \"@phosphor-icons/react\";\nimport type * as React from \"react\";\nimport { statusWords } from \"@/components/ui/status-word\";\nimport { cn } from \"@/lib/utils\";\n\n/**\n * One fact behind a row's status (FileVault, macOS, agent).\n *\n * System rules (docs/patterns/list-page.md):\n * - A normal value is muted. A failed value carries its shape, semibold ink and\n *   a status-coloured underline; the word is there for screen readers.\n * - Mark every failed fact in a row, not only the worst.\n */\nfunction FactCell({\n  status,\n  className,\n  children,\n  ...props\n}: React.ComponentProps<\"span\"> & {\n  /** Set only when this fact is what is wrong. */\n  status?: \"warn\" | \"fail\";\n}) {\n  if (!status) {\n    return (\n      <span\n        data-slot=\"fact-cell\"\n        className={cn(\"tabular-nums text-ink-muted\", className)}\n        {...props}\n      >\n        {children}\n      </span>\n    );\n  }\n  const Icon = status === \"fail\" ? WarningOctagonIcon : WarningIcon;\n  return (\n    <span\n      data-slot=\"fact-cell\"\n      data-status={status}\n      className={cn(\n        \"inline-flex items-center gap-1 leading-5 font-semibold tabular-nums text-ink\",\n        status === \"fail\"\n          ? \"shadow-[inset_0_-2px_0_var(--color-status-fail)]\"\n          : \"shadow-[inset_0_-2px_0_var(--color-status-warn)]\",\n        className,\n      )}\n      {...props}\n    >\n      <Icon\n        aria-hidden=\"true\"\n        data-family=\"phosphor\"\n        weight=\"duotone\"\n        size={17}\n        className={status === \"fail\" ? \"text-fail\" : \"text-warn\"}\n      />\n      <span className=\"sr-only\">{statusWords[status]} </span>\n      {children}\n    </span>\n  );\n}\n\nexport { FactCell };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

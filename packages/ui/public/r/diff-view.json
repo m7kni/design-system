@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "diff-view",
+  "title": "Diff View",
+  "description": "Inline token-backed text revision diff.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/diff-view.tsx",
+      "content": "import type * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport interface DiffPart {\n  value: string;\n  kind: \"same\" | \"added\" | \"removed\";\n}\n\n/**\n * Presentational inline revision diff. Callers retain diff calculation and\n * source ordering; colour is reinforced by underline / strike-through.\n */\nfunction DiffView({\n  parts,\n  className,\n  ...props\n}: React.ComponentProps<\"span\"> & { parts: DiffPart[] }) {\n  return (\n    <span\n      data-slot=\"diff-view\"\n      className={cn(\n        \"font-sans text-base leading-relaxed tabular-nums text-ink wrap-break-word\",\n        className,\n      )}\n      {...props}\n    >\n      {parts.map((part, index) => (\n        <span\n          // biome-ignore lint/suspicious/noArrayIndexKey: diff chunks are positional and static\n          key={`${part.kind}-${index}-${part.value}`}\n          data-kind={part.kind}\n          className={cn(\n            part.kind === \"added\" &&\n              \"bg-diff-add decoration-ink underline decoration-1 underline-offset-2\",\n            part.kind === \"removed\" && \"bg-diff-remove decoration-ink line-through\",\n          )}\n        >\n          {part.kind !== \"same\" ? <span className=\"sr-only\">{part.kind}: </span> : null}\n          {part.value}\n        </span>\n      ))}\n    </span>\n  );\n}\n\nexport { DiffView };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

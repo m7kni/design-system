@@ -1,0 +1,54 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+[data-theme="dark"] {
+  --color-bg-canvas: #07191c;
+  --color-bg-surface: #10282b;
+  --color-bg-raised: #1b3439;
+  --color-bg-hover: #163335;
+  --color-bg-selected: #143d3d;
+  --color-bg-track: #335557;
+  --color-bg-inverse: #002e32;
+  --color-bg-accent: #65e6cb;
+  --color-bg-accent-soft: #143d3d;
+  --color-bg-action: #ffbf47;
+  --color-bg-action-destructive: #c44b3d;
+  --color-bg-nav: #002e32;
+  --color-bg-nav-hover: #143d3d;
+  --color-bg-nav-selected: #8cebd2;
+  --color-fg-default: #f6fcf3;
+  --color-fg-soft: #d6efeb;
+  --color-fg-muted: #b4cdc8;
+  --color-fg-faint: #7b9993; /** Decoration and disabled controls only. Use muted ink for placeholders. */
+  --color-fg-on-accent: #07191c;
+  --color-fg-on-inverse: #ffffff;
+  --color-fg-on-action: #332100;
+  --color-fg-on-action-destructive: #ffffff;
+  --color-fg-on-nav: #ffffff;
+  --color-fg-on-nav-link: #65e6cb;
+  --color-fg-on-nav-muted: #b4cdc8;
+  --color-fg-on-nav-selected: #003532;
+  --color-border-default: #25484b;
+  --color-border-strong: #7b9993;
+  --color-border-action: #b4792b;
+  --color-border-action-destructive: #d16a5a;
+  --color-border-on-nav: #7b9993;
+  --color-status-ok: #94e6b4;
+  --color-status-ok-bg: #103e32;
+  --color-status-warn: #ffcf8a;
+  --color-status-warn-bg: #462f16;
+  --color-status-fail: #ffad9f;
+  --color-status-fail-bg: #4f2526;
+  --color-status-running: #8cebd2;
+  --color-status-running-bg: #113d3c;
+  --color-status-queued: #8cebd2;
+  --color-status-queued-bg: #113d3c;
+  --color-status-retired: #b4cdc8;
+  --color-status-retired-bg: #1b3439;
+  --color-status-info: #b4cdc8;
+  --color-status-info-bg: #1b3439;
+  --color-diff-added: #103e32; /** Use default ink and underline the addition. */
+  --color-diff-removed: #4f2526; /** Use default ink and strike through the removal. */
+  --color-accent-hover: #8cebd2;
+}

@@ -1,0 +1,18 @@
+node_modules/
+.DS_Store
+apps/site/dist/
+packages/ui/dist/
+
+# design-sync
+.design-sync/sb-reference/
+.design-sync/learnings/
+.design-sync/.cache/
+.design-sync/node_modules
+.ds-sync/
+ds-bundle/
+
+# loop-pi (pi-subagents writes .pi/subagents/)
+.pi/
+
+# Local design reviews and working files
+codex/

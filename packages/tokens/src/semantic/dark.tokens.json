@@ -1,0 +1,164 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$value": "{neutralDark.50}"
+      },
+      "surface": {
+        "$value": "{neutralDark.100}"
+      },
+      "raised": {
+        "$value": "{neutralDark.200}"
+      },
+      "hover": {
+        "$value": "{neutralDark.150}"
+      },
+      "selected": {
+        "$value": "{neutralDark.250}"
+      },
+      "track": {
+        "$value": "{neutralDark.350}"
+      },
+      "inverse": {
+        "$value": "{teal.900}"
+      },
+      "accent": {
+        "$value": "{teal.300}"
+      },
+      "accentSoft": {
+        "$value": "{neutralDark.250}"
+      },
+      "action": {
+        "$value": "{marigold.400}"
+      },
+      "actionDestructive": {
+        "$value": "{red.actionDark}"
+      },
+      "nav": {
+        "$value": "{teal.900}"
+      },
+      "navHover": {
+        "$value": "{neutralDark.250}"
+      },
+      "navSelected": {
+        "$value": "{teal.200}"
+      }
+    },
+    "fg": {
+      "default": {
+        "$value": "{neutralDark.800}"
+      },
+      "soft": {
+        "$value": "{neutralDark.700}"
+      },
+      "muted": {
+        "$value": "{neutralDark.600}"
+      },
+      "faint": {
+        "$value": "{neutralDark.500}",
+        "$description": "Decoration and disabled controls only. Use muted ink for placeholders."
+      },
+      "onAccent": {
+        "$value": "{neutralDark.50}"
+      },
+      "onInverse": {
+        "$value": "{neutral.0}"
+      },
+      "onAction": {
+        "$value": "{marigold.ink}"
+      },
+      "onActionDestructive": {
+        "$value": "{neutral.0}"
+      },
+      "onNav": {
+        "$value": "{neutral.0}"
+      },
+      "onNavLink": {
+        "$value": "{teal.300}"
+      },
+      "onNavMuted": {
+        "$value": "{neutralDark.600}"
+      },
+      "onNavSelected": {
+        "$value": "{teal.onMint}"
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{neutralDark.300}"
+      },
+      "strong": {
+        "$value": "{neutralDark.400}"
+      },
+      "action": {
+        "$value": "{marigold.edge}"
+      },
+      "actionDestructive": {
+        "$value": "{red.actionEdgeDark}"
+      },
+      "onNav": {
+        "$value": "{neutralDark.400}"
+      }
+    },
+    "status": {
+      "ok": {
+        "$value": "{green.300}"
+      },
+      "okBg": {
+        "$value": "{green.fillDark}"
+      },
+      "warn": {
+        "$value": "{amber.300}"
+      },
+      "warnBg": {
+        "$value": "{amber.fillDark}"
+      },
+      "fail": {
+        "$value": "{red.300}"
+      },
+      "failBg": {
+        "$value": "{red.fillDark}"
+      },
+      "running": {
+        "$value": "{teal.processDark}"
+      },
+      "runningBg": {
+        "$value": "{teal.processFillDark}"
+      },
+      "queued": {
+        "$value": "{teal.processDark}"
+      },
+      "queuedBg": {
+        "$value": "{teal.processFillDark}"
+      },
+      "retired": {
+        "$value": "{slate.300}"
+      },
+      "retiredBg": {
+        "$value": "{slate.fillDark}"
+      },
+      "info": {
+        "$value": "{slate.300}"
+      },
+      "infoBg": {
+        "$value": "{slate.fillDark}"
+      }
+    },
+    "diff": {
+      "added": {
+        "$value": "{green.fillDark}",
+        "$description": "Use default ink and underline the addition."
+      },
+      "removed": {
+        "$value": "{red.fillDark}",
+        "$description": "Use default ink and strike through the removal."
+      }
+    },
+    "accent": {
+      "hover": {
+        "$value": "{teal.200}"
+      }
+    }
+  }
+}

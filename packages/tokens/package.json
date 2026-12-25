@@ -1,0 +1,31 @@
+{
+  "name": "@m7kni/tokens",
+  "version": "3.0.2",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.1.1"
+  },
+  "description": "m7kni design system tokens - DTCG sources, tokens.css (light + dark), SwiftUI colour/scale outputs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m7kni/design-system.git",
+    "directory": "packages/tokens"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": "./dist/tokens.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./swift/*": "./dist/swift/*",
+    "./dtcg/*": "./src/*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$value": "{neutral.0}"
+      },
+      "surface": {
+        "$value": "{neutral.125}"
+      },
+      "raised": {
+        "$value": "{neutral.100}"
+      },
+      "hover": {
+        "$value": "{neutral.150}"
+      },
+      "selected": {
+        "$value": "{neutral.200}"
+      },
+      "track": {
+        "$value": "{neutral.350}"
+      },
+      "inverse": {
+        "$value": "{teal.800}"
+      },
+      "accent": {
+        "$value": "{teal.600}"
+      },
+      "accentSoft": {
+        "$value": "{neutral.200}"
+      },
+      "action": {
+        "$value": "{marigold.400}"
+      },
+      "actionDestructive": {
+        "$value": "{red.600}"
+      },
+      "nav": {
+        "$value": "{teal.800}"
+      },
+      "navHover": {
+        "$value": "{teal.700}"
+      },
+      "navSelected": {
+        "$value": "{teal.200}"
+      }
+    },
+    "fg": {
+      "default": {
+        "$value": "{neutral.900}"
+      },
+      "soft": {
+        "$value": "{neutral.700}"
+      },
+      "muted": {
+        "$value": "{neutral.600}"
+      },
+      "faint": {
+        "$value": "{neutral.500}",
+        "$description": "Decoration and disabled controls only. Use muted ink for placeholders."
+      },
+      "onAccent": {
+        "$value": "{neutral.0}"
+      },
+      "onInverse": {
+        "$value": "{neutral.0}"
+      },
+      "onAction": {
+        "$value": "{marigold.ink}"
+      },
+      "onActionDestructive": {
+        "$value": "{neutral.0}"
+      },
+      "onNav": {
+        "$value": "{neutral.0}"
+      },
+      "onNavLink": {
+        "$value": "{teal.300}"
+      },
+      "onNavMuted": {
+        "$value": "{neutralDark.600}"
+      },
+      "onNavSelected": {
+        "$value": "{teal.onMint}"
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{neutral.300}"
+      },
+      "strong": {
+        "$value": "{neutral.400}"
+      },
+      "action": {
+        "$value": "{marigold.edge}"
+      },
+      "actionDestructive": {
+        "$value": "{red.600}"
+      },
+      "onNav": {
+        "$value": "{neutralDark.400}"
+      }
+    },
+    "status": {
+      "ok": {
+        "$value": "{green.600}"
+      },
+      "okBg": {
+        "$value": "{green.fillLight}"
+      },
+      "warn": {
+        "$value": "{amber.600}"
+      },
+      "warnBg": {
+        "$value": "{amber.fillLight}"
+      },
+      "fail": {
+        "$value": "{red.600}"
+      },
+      "failBg": {
+        "$value": "{red.fillLight}"
+      },
+      "running": {
+        "$value": "{teal.processLight}"
+      },
+      "runningBg": {
+        "$value": "{teal.processFillLight}"
+      },
+      "queued": {
+        "$value": "{teal.processLight}"
+      },
+      "queuedBg": {
+        "$value": "{teal.processFillLight}"
+      },
+      "retired": {
+        "$value": "{slate.600}"
+      },
+      "retiredBg": {
+        "$value": "{slate.fillLight}"
+      },
+      "info": {
+        "$value": "{slate.600}"
+      },
+      "infoBg": {
+        "$value": "{slate.fillLight}"
+      }
+    },
+    "diff": {
+      "added": {
+        "$value": "{green.fillLight}",
+        "$description": "Use default ink and underline the addition."
+      },
+      "removed": {
+        "$value": "{red.fillLight}",
+        "$description": "Use default ink and strike through the removal."
+      }
+    },
+    "accent": {
+      "hover": {
+        "$value": "{teal.700}"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sonner",
+  "title": "Sonner",
+  "description": "m7kni design system sonner component.",
+  "dependencies": [
+    "@phosphor-icons/react",
+    "sonner"
+  ],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/sonner.tsx",
+      "content": "import {\n  CheckCircleIcon,\n  MinusCircleIcon,\n  SpinnerIcon,\n  WarningIcon,\n  WarningOctagonIcon,\n} from \"@phosphor-icons/react\";\nimport * as React from \"react\";\nimport { Toaster as Sonner, type ToasterProps } from \"sonner\";\n\n// Apps set the theme with [data-theme] on <html> (see theme.css). Sonner wants\n// the theme as a prop, so observe the attribute — no next-themes dependency.\nfunction useDocumentTheme(): \"light\" | \"dark\" {\n  const [theme, setTheme] = React.useState<\"light\" | \"dark\">(() =>\n    typeof document !== \"undefined\" && document.documentElement.dataset.theme === \"dark\"\n      ? \"dark\"\n      : \"light\",\n  );\n  React.useEffect(() => {\n    const root = document.documentElement;\n    const update = () => setTheme(root.dataset.theme === \"dark\" ? \"dark\" : \"light\");\n    const observer = new MutationObserver(update);\n    observer.observe(root, { attributes: true, attributeFilter: [\"data-theme\"] });\n    update();\n    return () => observer.disconnect();\n  }, []);\n  return theme;\n}\n\nconst Toaster = ({ ...props }: ToasterProps) => {\n  const theme = useDocumentTheme();\n\n  return (\n    <Sonner\n      theme={theme}\n      className=\"toaster group\"\n      icons={{\n        success: (\n          <CheckCircleIcon\n            weight=\"duotone\"\n            aria-hidden=\"true\"\n            data-family=\"phosphor\"\n            className=\"size-4\"\n          />\n        ),\n        info: (\n          <MinusCircleIcon\n            weight=\"duotone\"\n            aria-hidden=\"true\"\n            data-family=\"phosphor\"\n            className=\"size-4\"\n          />\n        ),\n        warning: (\n          <WarningIcon\n            weight=\"duotone\"\n            aria-hidden=\"true\"\n            data-family=\"phosphor\"\n            className=\"size-4\"\n          />\n        ),\n        error: (\n          <WarningOctagonIcon\n            weight=\"duotone\"\n            aria-hidden=\"true\"\n            data-family=\"phosphor\"\n            className=\"size-4\"\n          />\n        ),\n        loading: (\n          <SpinnerIcon\n            weight=\"duotone\"\n            aria-hidden=\"true\"\n            data-family=\"phosphor\"\n            className=\"size-4 animate-spin\"\n          />\n        ),\n      }}\n      style={\n        {\n          // theme.css uses @theme inline, so the bridge names never exist as\n          // runtime custom properties — reference the tokens directly.\n          \"--normal-bg\": \"var(--color-bg-raised)\",\n          \"--normal-text\": \"var(--color-fg-default)\",\n          \"--normal-border\": \"var(--color-border-default)\",\n          \"--border-radius\": \"var(--radius-overlay)\",\n          fontFamily: \"var(--font-family-sans)\",\n        } as React.CSSProperties\n      }\n      toastOptions={{\n        classNames: {\n          toast: \"cn-toast font-sans\",\n          title: \"text-base font-bold\",\n          description: \"text-sm text-ink-soft\",\n        },\n      }}\n      {...props}\n    />\n  );\n};\n\nexport { Toaster };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

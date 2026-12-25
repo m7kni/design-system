@@ -1,0 +1,527 @@
+<!-- @dsCard group="Reference" -->
+<title>BrewMDM Synthesis Mock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Fragment+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --font-sans: "Hanken Grotesk", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --r-ctl: 3px; --r-box: 0px; --row-h: 36px; --box-shadow: none; --pad: 20px;
+    --canvas: #f2f3f5; --surface: #fbfbfc; --raised: #ffffff;
+    --ink: #171a1f; --ink-soft: #3b4048; --muted: #6b727c; --faint: #8f959e;
+    --rule: #dee1e5; --rule-strong: #c4c9cf; --hover: #eceef1; --sel: #e8ebf0;
+    --bar-track: #e4e6ea; --bulk-bg: #22252b; --bulk-ink: #e8eaed;
+    --ok: #237346; --warn: #885d01; --fail: #a83a2e;
+    --accent: #6544c0; --accent-ink: #ffffff; --accent-soft: #eeeafa;
+  }
+  :root[data-font="instrument"] { --font-sans: "Instrument Sans", system-ui, sans-serif; --font-mono: "Spline Sans Mono", ui-monospace, monospace; }
+  :root[data-font="schibsted"]  { --font-sans: "Schibsted Grotesk", system-ui, sans-serif; --font-mono: "Fragment Mono", ui-monospace, monospace; }
+  :root[data-font="manrope"]    { --font-sans: "Manrope", system-ui, sans-serif; --font-mono: "Red Hat Mono", ui-monospace, monospace; }
+  :root[data-font="atkinson"]   { --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace; }
+
+  /* chrome variants */
+  :root[data-chrome="ruled"] { --r-ctl: 0px; --r-box: 0px; --row-h: 32px;
+    --rule: #ccd0d5; --rule-strong: #9aa1a9; }
+  :root[data-chrome="tempered"] { --r-ctl: 5px; --r-box: 8px; --row-h: 38px;
+    --box-shadow: 0 1px 2px rgba(20,24,30,0.05), 0 3px 10px rgba(20,24,30,0.05); }
+  :root[data-chrome="tinted"] {
+    --canvas: color-mix(in oklab, var(--accent) 5%, #f4f4f6);
+    --surface: color-mix(in oklab, var(--accent) 2%, #fdfdfd);
+    --raised: #ffffff;
+    --hover: color-mix(in oklab, var(--accent) 7%, #f0f1f3);
+    --sel: color-mix(in oklab, var(--accent) 10%, #eef0f2);
+    --rule: color-mix(in oklab, var(--accent) 6%, #dfe2e6);
+    --rule-strong: color-mix(in oklab, var(--accent) 8%, #c5cad0);
+  }
+
+  /* accents (light) */
+  :root[data-accent="iris"]      { --accent: #4f51c8; --accent-soft: #e9e9fb; }
+  :root[data-accent="teal"]      { --accent: #0c7a6e; --accent-soft: #e2f2ef; }
+  :root[data-accent="petrol"]    { --accent: #1d6a8a; --accent-soft: #e4eef4; }
+  :root[data-accent="raspberry"] { --accent: #b02e6b; --accent-soft: #f8e7ef; }
+  :root[data-accent="mono"]      { --accent: #22252b; --accent-ink: #f5f6f7; --accent-soft: #e6e8eb; }
+
+  :root[data-theme="dark"] {
+    --canvas: #131417; --surface: #191b1f; --raised: #1f2126;
+    --ink: #e8eaed; --ink-soft: #c2c6cc; --muted: #8b929b; --faint: #6d747d;
+    --rule: #2a2d33; --rule-strong: #3d424a; --hover: #1e2126; --sel: #23272e;
+    --bar-track: #2b2f36; --bulk-bg: #24272d; --bulk-ink: #e8eaed;
+    --ok: #5fae7f; --warn: #c9a04a; --fail: #d97b64;
+    --accent: #9c86f4; --accent-ink: #131019; --accent-soft: #2b2542;
+    --box-shadow: none;
+  }
+  :root[data-theme="dark"][data-chrome="ruled"] { --rule: #33373e; --rule-strong: #4c525b; }
+  :root[data-theme="dark"][data-chrome="tempered"] { --box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 3px 10px rgba(0,0,0,0.3); }
+  :root[data-theme="dark"][data-chrome="tinted"] {
+    --canvas: color-mix(in oklab, var(--accent) 6%, #121316);
+    --surface: color-mix(in oklab, var(--accent) 4%, #17191d);
+    --raised: color-mix(in oklab, var(--accent) 5%, #1e2025);
+    --hover: color-mix(in oklab, var(--accent) 8%, #1c1e23);
+    --sel: color-mix(in oklab, var(--accent) 12%, #212329);
+    --rule: color-mix(in oklab, var(--accent) 8%, #292c32);
+    --rule-strong: color-mix(in oklab, var(--accent) 10%, #3c4149);
+  }
+  :root[data-theme="dark"][data-accent="iris"]      { --accent: #8a8df0; --accent-ink: #121320; --accent-soft: #272947; }
+  :root[data-theme="dark"][data-accent="teal"]      { --accent: #4dbfae; --accent-ink: #0c1614; --accent-soft: #1d322d; }
+  :root[data-theme="dark"][data-accent="petrol"]    { --accent: #66aecb; --accent-ink: #0e161b; --accent-soft: #1f2f38; }
+  :root[data-theme="dark"][data-accent="raspberry"] { --accent: #e07aab; --accent-ink: #1c0f16; --accent-soft: #341e29; }
+  :root[data-theme="dark"][data-accent="mono"]      { --accent: #e8eaed; --accent-ink: #16181c; --accent-soft: #2c3038; }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--canvas); color: var(--ink-soft); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.45; overflow: hidden; }
+  .mono { font-family: var(--font-mono); }
+  .ic { display: inline-flex; line-height: 1; }
+  .ic svg { width: 15px; height: 15px; vertical-align: -3px; }
+
+  .app { display: grid; grid-template-columns: 200px 1fr; height: 100vh; overflow: hidden; }
+  .side { border-right: 1px solid var(--rule); background: var(--surface); padding: 14px 0; display: flex; flex-direction: column; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 2px 16px 14px; }
+  .brand .mark { width: 18px; height: 18px; background: var(--ink); border-radius: var(--r-ctl); }
+  .brand b { color: var(--ink); font-weight: 650; letter-spacing: -0.01em; font-size: 14px; }
+  .brand .ver { font-family: var(--font-mono); font-size: 10.5px; color: var(--faint); margin-left: auto; }
+  .side-label { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); padding: 14px 16px 6px; }
+  .nav a { display: flex; align-items: center; gap: 9px; padding: 6px 16px; color: var(--ink-soft); text-decoration: none; font-weight: 450; border-left: 2px solid transparent; }
+  .nav a .n { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+  .nav a:hover { background: var(--hover); }
+  .nav a.on { color: var(--ink); font-weight: 600; border-left-color: var(--accent); background: var(--sel); }
+  .nav a.on .n { color: var(--accent); }
+  .views a { display: block; padding: 4px 16px; color: var(--muted); text-decoration: none; font-size: 13px; }
+  .views a:hover { color: var(--ink); background: var(--hover); }
+  .side-foot { margin-top: auto; padding: 12px 16px 2px; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .side-foot .okv { color: var(--ok); }
+
+  .main { display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px var(--pad); border-bottom: 1px solid var(--rule); background: var(--surface); flex: none; }
+  .topbar h1 { font-size: 15px; font-weight: 650; color: var(--ink); margin: 0; letter-spacing: -0.01em; }
+  .crumb { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+  .topbar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .poll { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-right: 6px; }
+  .btn { font: inherit; font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: var(--r-ctl); border: 1px solid var(--rule-strong); background: var(--raised); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: var(--faint); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(0.95); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule); background: var(--surface); flex: none; }
+  .stat { padding: 12px var(--pad); border-right: 1px solid var(--rule); }
+  .stat:last-child { border-right: none; }
+  .stat .lab { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }
+  .stat .row2 { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
+  .stat .big { font-size: 24px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .stat .sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .stat .sub.warnc { color: var(--warn); } .stat .sub.failc { color: var(--fail); }
+
+  .filters { display: flex; align-items: center; gap: 10px; padding: 10px var(--pad); flex: none; }
+  .search { display: flex; align-items: center; gap: 7px; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--raised); padding: 4px 10px; width: 300px; color: var(--faint); }
+  .search input { border: 0; outline: 0; background: none; font: inherit; color: var(--ink); width: 100%; }
+  .search .kbd { font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--rule-strong); border-radius: 2px; padding: 0 4px; }
+  .seg { display: flex; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); overflow: hidden; }
+  .seg button { font: inherit; font-size: 12.5px; font-weight: 500; padding: 4px 12px; border: 0; background: var(--raised); color: var(--muted); cursor: pointer; border-right: 1px solid var(--rule); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+  .tbl-wrap { overflow: auto; flex: 1; padding: 0 var(--pad); margin-bottom: 46px; }
+  .tbl-box { border: 1px solid var(--rule); border-radius: var(--r-box); box-shadow: var(--box-shadow); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; }
+  th { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule-strong); background: var(--surface); white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+  th.num, td.num { text-align: right; }
+  tbody tr { border-bottom: 1px solid var(--rule); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody tr:hover { background: var(--hover); }
+  tbody tr.sel { background: var(--sel); box-shadow: inset 2px 0 0 var(--accent); }
+  td { padding: 0 12px; height: var(--row-h); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.host { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  td .dept { color: var(--faint); font-size: 12px; margin-left: 6px; }
+  td.dim { color: var(--muted); }
+  td .old { color: var(--warn); font-weight: 600; } td .vold { color: var(--fail); font-weight: 600; }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-right: 8px; vertical-align: 1px; }
+  .dot.off { background: var(--faint); }
+  .pkg { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  /* track mixes from ink so it stays visible on hover/selected row backgrounds */
+  .bar { width: 52px; height: 4px; background: color-mix(in oklab, var(--ink) 14%, var(--surface)); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--warn); }
+  .bar i.hi { background: var(--fail); }
+  .st { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; }
+  .st.ok { color: var(--ok); } .st.warn { color: var(--warn); } .st.fail { color: var(--fail); }
+  .note { color: var(--muted); font-size: 12px; margin-left: 8px; font-weight: 400; }
+  input[type="checkbox"] { accent-color: var(--accent); width: 13px; height: 13px; }
+
+  .bulk { position: fixed; left: 200px; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; background: var(--bulk-bg); color: var(--bulk-ink); padding: 10px var(--pad); border-top: 1px solid var(--rule-strong); z-index: 5; }
+  .bulk .selcount { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; }
+  .bulk .meta { font-family: var(--font-mono); font-size: 11px; color: #9aa0a8; }
+  .bulk .btn { background: transparent; color: var(--bulk-ink); border-color: #4a4f57; }
+  .bulk .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .bulk .btn.danger { color: #e89a8c; border-color: #6a4a44; }
+  .bulk .clear { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: #9aa0a8; cursor: pointer; }
+
+  .aid { position: fixed; right: 16px; bottom: 56px; z-index: 9; background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); font-size: 12px; width: 244px; }
+  .aid .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .aid .t { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+  .aid .fold { cursor: pointer; color: var(--muted); font-family: var(--font-mono); font-size: 11px; border: 0; background: none; }
+  .aid .grp { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); margin: 8px 0 3px; }
+  .aid .row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .aid .row button { font: inherit; font-size: 11px; padding: 3px 8px; border-radius: 3px; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink-soft); cursor: pointer; }
+  .aid .row button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .aid.min .body { display: none; }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .side { display: none; } .bulk { left: 0; } }
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark"></span><b>BrewMDM</b><span class="ver">v2.4</span></div>
+    <div class="side-label">Fleet control</div>
+    <nav class="nav">
+      <a class="on" href="#"><span class="ic" data-i="monitor"></span>Devices <span class="n">248</span></a>
+      <a href="#"><span class="ic" data-i="package"></span>Packages <span class="n">612</span></a>
+      <a href="#"><span class="ic" data-i="shield"></span>Policies <span class="n">17</span></a>
+      <a href="#"><span class="ic" data-i="terminal"></span>Operations <span class="n">34</span></a>
+      <a href="#"><span class="ic" data-i="settings"></span>Settings</a>
+    </nav>
+    <div class="side-label">Saved views</div>
+    <nav class="views">
+      <a href="#">Outdated &gt; 5</a>
+      <a href="#">Offline 24h+</a>
+      <a href="#">Sequoia holdouts</a>
+    </nav>
+    <div class="side-foot"><span>agent sync</span><span class="okv">healthy</span></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Devices</h1><span class="crumb">fleet / us-west / all groups</span>
+      <div class="right">
+        <span class="poll">last poll 00:42</span>
+        <button class="btn"><span class="ic" data-i="download"></span>Export CSV</button>
+        <button class="btn primary"><span class="ic" data-i="refresh"></span>Run brew update</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lab">Devices online</div><div class="row2"><span class="big">231</span><span class="sub">/ 248 · 93.1%</span></div></div>
+      <div class="stat"><div class="lab">Outdated packages</div><div class="row2"><span class="big">64</span><span class="sub warnc">+11 last 24h</span></div></div>
+      <div class="stat"><div class="lab">Pending operations</div><div class="row2"><span class="big">34</span><span class="sub">6 queued · 2 running</span></div></div>
+      <div class="stat"><div class="lab">Compliance issues</div><div class="row2"><span class="big">12</span><span class="sub failc">4 critical</span></div></div>
+    </div>
+
+    <div class="filters">
+      <label class="search"><span class="ic" data-i="search"></span><input placeholder="hostname, user, package…"><span class="kbd">/</span></label>
+      <div class="seg">
+        <button class="on">All</button><button>Online</button><button>Offline</button><button>Issues</button>
+      </div>
+      <span class="count">52 of 248 shown · refreshed 12s ago</span>
+    </div>
+
+    <div class="tbl-wrap"><div class="tbl-box">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34px"><input type="checkbox"></th>
+            <th>Hostname ↑</th><th>Assigned user</th><th>macOS</th>
+            <th class="num">Outdated pkgs</th><th class="num">Last check-in</th><th>Compliance</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0142</td><td>D. Okafor<span class="dept">Engineering</span></td><td class="dim">15.4</td><td class="num"><span class="pkg">0</span></td><td class="num dim">2m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0155</td><td>T. Brennan<span class="dept">Engineering</span></td><td class="dim old">14.7</td><td class="num"><span class="pkg"><span class="bar"><i style="width:38%"></i></span><span class="old">11</span></span></td><td class="num dim">18m</td><td><span class="st warn">◆ WARN</span><span class="note">openssl 3.1 EOL</span></td></tr>
+          <tr class="sel"><td><input type="checkbox" checked></td><td class="host"><span class="dot"></span>mac-des-0203</td><td>S. Whitfield<span class="dept">Design</span></td><td class="dim">15.4</td><td class="num"><span class="pkg"><span class="bar"><i style="width:5%"></i></span>1</span></td><td class="num dim">4m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr class="sel"><td><input type="checkbox" checked></td><td class="host"><span class="dot"></span>mac-des-0209</td><td>M. Iyer<span class="dept">Design</span></td><td class="dim">15.3</td><td class="num"><span class="pkg"><span class="bar"><i style="width:24%"></i></span><span class="old">7</span></span></td><td class="num dim">1h 12m</td><td><span class="st warn">◆ WARN</span><span class="note">FileVault off</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot off"></span>mac-eng-0161</td><td>J. Kowalski<span class="dept">Engineering</span></td><td class="dim vold">13.6</td><td class="num"><span class="pkg"><span class="bar"><i class="hi" style="width:82%"></i></span><span class="vold">24</span></span></td><td class="num"><span class="vold">3d 04h</span></td><td><span class="st fail">● FAIL</span><span class="note">Unmanaged taps</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-sup-0311</td><td>A. Nwosu<span class="dept">Support</span></td><td class="dim">15.4</td><td class="num"><span class="pkg">0</span></td><td class="num dim">1m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-fin-0402</td><td>H. Mbeki<span class="dept">Finance</span></td><td class="dim old">14.6</td><td class="num"><span class="pkg"><span class="bar"><i style="width:48%"></i></span><span class="old">14</span></span></td><td class="num dim">2h 41m</td><td><span class="st warn">◆ WARN</span><span class="note">Casks unsigned</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0174</td><td>L. Petrov<span class="dept">Engineering</span></td><td class="dim">15.4</td><td class="num"><span class="pkg">0</span></td><td class="num dim">3m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot off"></span>mac-des-0215</td><td>N. Haddad<span class="dept">Design</span></td><td class="dim vold">13.6</td><td class="num"><span class="pkg"><span class="bar"><i class="hi" style="width:65%"></i></span><span class="vold">19</span></span></td><td class="num"><span class="vold">5d 11h</span></td><td><span class="st fail">● FAIL</span><span class="note">Agent stale</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-ops-0505</td><td>G. Tanaka<span class="dept">Operations</span></td><td class="dim">15.4</td><td class="num"><span class="pkg"><span class="bar"><i style="width:5%"></i></span>1</span></td><td class="num dim">7m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-ops-0509</td><td>V. Ramírez<span class="dept">Operations</span></td><td class="dim old">14.7</td><td class="num"><span class="pkg"><span class="bar"><i style="width:31%"></i></span><span class="old">9</span></span></td><td class="num dim">38m</td><td><span class="st warn">◆ WARN</span><span class="note">SIP disabled</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0193</td><td>Y. Chen<span class="dept">Engineering</span></td><td class="dim">15.4</td><td class="num"><span class="pkg"><span class="bar"><i style="width:8%"></i></span>2</span></td><td class="num dim">11m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-sup-0322</td><td>B. O'Rourke<span class="dept">Support</span></td><td class="dim old">14.5</td><td class="num"><span class="pkg"><span class="bar"><i style="width:55%"></i></span><span class="old">16</span></span></td><td class="num"><span class="old">1d 06h</span></td><td><span class="st warn">◆ WARN</span><span class="note">Behind 2 policies</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-fin-0408</td><td>W. Osei<span class="dept">Finance</span></td><td class="dim">15.3</td><td class="num"><span class="pkg"><span class="bar"><i style="width:20%"></i></span><span class="old">6</span></span></td><td class="num dim">27m</td><td><span class="st ok">■ OK</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0197</td><td>F. Duarte<span class="dept">Engineering</span></td><td class="dim vold">13.6</td><td class="num"><span class="pkg"><span class="bar"><i class="hi" style="width:100%"></i></span><span class="vold">31</span></span></td><td class="num"><span class="vold">9d 02h</span></td><td><span class="st fail">● FAIL</span><span class="note">Encryption escrow missing</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0201</td><td>Q. Bauer<span class="dept">Engineering</span></td><td class="dim old">14.7</td><td class="num"><span class="pkg"><span class="bar"><i style="width:28%"></i></span><span class="old">8</span></span></td><td class="num dim">44m</td><td><span class="st warn">◆ WARN</span><span class="note">Homebrew perms</span></td></tr>
+          <tr><td><input type="checkbox"></td><td class="host"><span class="dot"></span>mac-eng-0206</td><td>O. Marchetti<span class="dept">Engineering</span></td><td class="dim">15.4</td><td class="num"><span class="pkg">0</span></td><td class="num dim">1m</td><td><span class="st ok">■ OK</span></td></tr>
+        </tbody>
+      </table>
+    </div></div>
+
+    <div class="bulk">
+      <span class="selcount">2 SELECTED</span>
+      <span class="meta">1 with issues · 8 outdated packages</span>
+      <button class="btn primary">Upgrade packages</button>
+      <button class="btn">Force check-in</button>
+      <button class="btn">Apply policy…</button>
+      <button class="btn danger">Quarantine</button>
+      <span class="clear">CLEAR ✕</span>
+    </div>
+  </main>
+</div>
+
+<div class="aid" id="aid">
+  <div class="hd"><span class="t">Decision aid</span><button class="fold" id="fold">–</button></div>
+  <div class="body">
+    <div class="grp">Theme</div>
+    <div class="row" data-k="theme">
+      <button data-v="light">Light</button><button data-v="dark">Dark</button>
+    </div>
+    <div class="grp">Accent</div>
+    <div class="row" data-k="accent">
+      <button data-v="violet"><span class="sw" style="background:#6544c0"></span>Violet</button>
+      <button data-v="iris"><span class="sw" style="background:#4f51c8"></span>Iris</button>
+      <button data-v="teal"><span class="sw" style="background:#0c7a6e"></span>Teal</button>
+      <button data-v="petrol"><span class="sw" style="background:#1d6a8a"></span>Petrol</button>
+      <button data-v="raspberry"><span class="sw" style="background:#b02e6b"></span>Raspberry</button>
+      <button data-v="mono"><span class="sw" style="background:#22252b"></span>Ink</button>
+    </div>
+    <div class="grp">Chrome</div>
+    <div class="row" data-k="chrome">
+      <button data-v="austere">Austere</button>
+      <button data-v="ruled">Ruled</button>
+      <button data-v="tempered">Tempered</button>
+      <button data-v="tinted">Tinted</button>
+    </div>
+    <div class="grp">Type</div>
+    <div class="row" data-k="font">
+      <button data-v="hanken">Hanken</button>
+      <button data-v="instrument">Instrument</button>
+      <button data-v="schibsted">Schibsted</button>
+      <button data-v="manrope">Manrope</button>
+      <button data-v="atkinson">Atkinson</button>
+    </div>
+    <div class="grp">Icons</div>
+    <div class="row" data-k="icons">
+      <button data-v="lucide">Lucide</button>
+      <button data-v="tabler">Tabler</button>
+      <button data-v="phosphor">Phosphor</button>
+      <button data-v="hero">Heroicons</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ICONS = {"lucide": {"monitor": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" /></svg>", "package": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /><path d=\"M12 22V12\" /><path d=\"m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7\" /><path d=\"m7.5 4.27 9 5.15\" /></svg>", "shield": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" /></svg>", "terminal": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><polyline points=\"4 17 10 11 4 5\" /><line x1=\"12\" x2=\"20\" y1=\"19\" y2=\"19\" /></svg>", "settings": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /><circle cx=\"12\" cy=\"12\" r=\"3\" /></svg>", "download": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"7 10 12 15 17 10\" /><line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" /></svg>", "refresh": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /></svg>", "search": "<svg
+ 
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+><circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" /></svg>"}, "tabler": {"monitor": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10z\" /><path d=\"M7 20h10\" /><path d=\"M9 16v4\" /><path d=\"M15 16v4\" /></svg>", "package": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5\" /><path d=\"M12 12l8 -4.5\" /><path d=\"M12 12l0 9\" /><path d=\"M12 12l-8 -4.5\" /><path d=\"M16 5.25l-8 4.5\" /></svg>", "shield": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\" /><path d=\"M15 19l2 2l4 -4\" /></svg>", "terminal": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M8 9l3 3l-3 3\" /><path d=\"M13 15l3 0\" /><path d=\"M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z\" /></svg>", "settings": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z\" /><path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /></svg>", "download": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\" /><path d=\"M7 11l5 5l5 -5\" /><path d=\"M12 4l0 12\" /></svg>", "refresh": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" /></svg>", "search": "<svg
+  xmlns=\"http://www.w3.org/2000/svg\"
+ 
+ 
+  viewBox=\"0 0 24 24\"
+  fill=\"none\"
+  stroke=\"currentColor\"
+  stroke-width=\"2\"
+  stroke-linecap=\"round\"
+  stroke-linejoin=\"round\"
+ 
+><path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\" /><path d=\"M21 21l-6 -6\" /></svg>"}, "phosphor": {"monitor": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z\"/></svg>", "package": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44-29.77,16.3-80.35-44ZM128,120,47.66,76l33.9-18.56,80.34,44ZM40,90l80,43.78v85.79L40,175.82Zm176,85.78h0l-80,43.79V133.82l32-17.51V152a8,8,0,0,0,16,0V107.55L216,90v85.77Z\"/></svg>", "shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z\"/></svg>", "terminal": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M117.31,134l-72,64a8,8,0,1,1-10.63-12L100,128,34.69,70A8,8,0,1,1,45.32,58l72,64a8,8,0,0,1,0,12ZM216,184H120a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Z\"/></svg>", "settings": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z\"/></svg>", "download": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z\"/></svg>", "refresh": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z\"/></svg>", "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\" fill=\"currentColor\"><path d=\"M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z\"/></svg>"}, "hero": {"monitor": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25\"/></svg>", "package": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z\"/></svg>", "shield": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z\"/></svg>", "terminal": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m6.75 7.5 3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0 0 21 18V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v12a2.25 2.25 0 0 0 2.25 2.25Z\"/></svg>", "settings": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z\"/><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z\"/></svg>", "download": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3\"/></svg>", "refresh": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99\"/></svg>", "search": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\" data-slot=\"icon\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z\"/></svg>"}};
+  const root = document.documentElement;
+  const OPTIONS = {
+    theme: ["light", "dark"],
+    accent: ["violet", "iris", "teal", "petrol", "raspberry", "mono"],
+    chrome: ["austere", "ruled", "tempered", "tinted"],
+    font: ["hanken", "instrument", "schibsted", "manrope", "atkinson"],
+    icons: ["lucide", "tabler", "phosphor", "hero"]
+  };
+  const DEFAULTS = { theme: "light", accent: "petrol", chrome: "tinted", font: "hanken", icons: "phosphor" };
+  for (const k in DEFAULTS) {
+    let v = DEFAULTS[k];
+    try { const s = localStorage.getItem("mock2-" + k); if (s && OPTIONS[k].includes(s)) v = s; } catch (e) {}
+    root.dataset[k] = v;
+  }
+  function renderIcons() {
+    const pack = ICONS[root.dataset.icons] || ICONS.lucide;
+    document.querySelectorAll(".ic[data-i]").forEach(el => { el.innerHTML = pack[el.dataset.i] || ""; });
+  }
+  function sync() {
+    document.querySelectorAll(".aid .row").forEach(row => {
+      const k = row.dataset.k;
+      row.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === root.dataset[k]));
+    });
+  }
+  document.getElementById("aid").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "fold") {
+      const aid = document.getElementById("aid");
+      aid.classList.toggle("min");
+      b.textContent = aid.classList.contains("min") ? "+" : "–";
+      return;
+    }
+    const row = b.closest(".row"); if (!row) return;
+    root.dataset[row.dataset.k] = b.dataset.v;
+    try { localStorage.setItem("mock2-" + row.dataset.k, b.dataset.v); } catch (e) {}
+    if (row.dataset.k === "icons") renderIcons();
+    sync();
+  });
+  /* extend the table so the scroll region is demonstrable */
+  const tbody = document.getElementById("rows");
+  const extra = tbody.innerHTML
+    .replaceAll(' class="sel"', "").replaceAll(" checked", "")
+    .replace(/mac-(eng|des|sup|fin|ops)-0(\d)/g, "mac-$1-1$2");
+  tbody.insertAdjacentHTML("beforeend", extra + extra.replace(/-1(\d\d)/g, "-2$1"));
+  renderIcons();
+  sync();
+</script>

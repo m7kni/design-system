@@ -1,0 +1,12 @@
+{
+  "name": "design-site",
+  "private": true,
+  "description": "Static-assets Worker serving the design system registry and agent docs at design.m7kni.io",
+  "scripts": {
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.42.0"
+  }
+}

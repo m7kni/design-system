@@ -1,0 +1,52 @@
+{
+  "projectId": "a03561c4-ff48-4ee7-8eb6-2f2a21c7ee72",
+  "shape": "storybook",
+  "storybookConfigDir": "packages/ui/.storybook",
+  "storybookStatic": ".design-sync/sb-reference",
+  "pkg": "@m7kni/ui",
+  "buildCmd": "cd packages/tokens && node build.mjs && cd ../ui && npm run build",
+  "tsconfig": "tsconfig.json",
+  "guidelinesGlob": ["../../docs/**/*.md"],
+  "extraFonts": ["../../claude-design-seed/fonts.css"],
+  "titleMap": {
+    "Toast": "Toaster"
+  },
+  "libOverrides": {
+    "source-storybook.mjs": "decorator bundle needs a .css empty loader: .storybook/preview.tsx imports theme.css which @imports tailwindcss"
+  },
+  "overrides": {
+    "Button": {
+      "cardMode": "column"
+    },
+    "Dialog": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Sheet": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Popover": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Tooltip": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "DropdownMenu": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Select": {
+      "cardMode": "single",
+      "primaryStory": "Open"
+    },
+    "Toaster": {
+      "skip": ["components-toast--shown"],
+      "cardMode": "single",
+      "primaryStory": "Triggers"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}

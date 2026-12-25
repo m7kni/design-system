@@ -1,0 +1,115 @@
+name: Release Please
+
+# Maintains release PRs for @m7kni/tokens and @m7kni/ui, and publishes to npm
+# when a release lands. Self-contained by design: a cross-repo reusable
+# workflow call on an App-authored release PR is fine, but a
+# github-actions[bot]-authored one parks at action_required — the broker App
+# identity below avoids the whole class.
+
+on:
+  push:
+    branches: [main]
+    # A release commit always changes CHANGELOG.md, so pushes that only touch CI or Renovate config
+    # cannot release anything and skip the run.
+    paths-ignore:
+      - ".github/**"
+      - "renovate.json"
+      - "renovate.json5"
+      - ".renovaterc"
+      - ".renovaterc.json"
+      - ".renovaterc.json5"
+  workflow_dispatch: # re-run a publish that a failed release run skipped
+
+permissions:
+  contents: read
+
+# Two pushes in quick succession must not process the same release PR twice:
+# the loser errors on the already-created tag and neither run reaches the
+# publish job. Queue, never cancel — a cancelled release run can strand a
+# tagged-but-unpublished version.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    if: github.repository == 'm7kni/design-system' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create release + tag
+      pull-requests: write # open/maintain the release PR
+      id-token: write # exchanged for an OpenBao token
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      tokens_released: ${{ steps.release.outputs['packages/tokens--release_created'] }}
+      ui_released: ${{ steps.release.outputs['packages/ui--release_created'] }}
+    steps:
+      # Short-lived GitHub App installation token scoped to this repo; nothing
+      # durable is stored.
+      - name: Mint a scoped release token
+        id: bao
+        uses: rknightion/.github/.github/actions/broker-token@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+        with:
+          permission-set: release-please-design-system
+          role: brewmdm-design-system
+          tailscale-client-id: ${{ secrets.TS_WIF_CLIENT_ID }}
+          tailscale-audience: ${{ secrets.TS_WIF_AUDIENCE }}
+          join-tailnet: "true"
+
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: .release-please-config.json
+          manifest-file: .release-please-manifest.json
+          token: ${{ steps.bao.outputs.token }}
+
+  publish:
+    # npm accepts GitHub OIDC from hosted runners. Both packages trust this
+    # workflow in the npm environment, which only allows the main branch.
+    runs-on: ubuntu-24.04
+    environment: npm
+    timeout-minutes: 15
+    needs: release-please
+    # always() lets the dispatch path run with release-please skipped; the
+    # publish step is idempotent (it publishes whichever versions npm lacks).
+    if: >-
+      always() && github.repository == 'm7kni/design-system' && github.ref == 'refs/heads/main' && (
+        needs.release-please.outputs.releases_created == 'true' ||
+        github.event_name == 'workflow_dispatch'
+      )
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Build packages
+        run: |
+          npm ci --prefix packages/tokens
+          npm ci --prefix packages/ui
+          npm run build --prefix packages/tokens
+          npm run build --prefix packages/ui
+
+      # Publish whichever package version is not already on the registry —
+      # idempotent across re-runs and partial releases.
+      - name: Publish to npm
+        run: |
+          for pkg in packages/tokens packages/ui; do
+            name=$(node -p "require('./$pkg/package.json').name")
+            version=$(node -p "require('./$pkg/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version already published — skipping"
+            else
+              (cd "$pkg" && npm publish --access public)
+            fi
+          done

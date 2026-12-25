@@ -1,0 +1,699 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "m7kni",
+  "homepage": "https://github.com/m7kni/design-system",
+  "items": [
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "m7kni theme",
+      "description": "Orbit tokens and Tailwind v4 utilities. Deep teal navigation, mint selection and Marigold actions. Light default, dark via [data-theme].",
+      "files": [
+        {
+          "path": "registry-src/theme.css",
+          "type": "registry:file",
+          "target": "src/theme.css"
+        },
+        {
+          "path": "../tokens/dist/tokens.css",
+          "type": "registry:file",
+          "target": "src/tokens.css"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App Shell",
+      "description": "Deep teal section navigation, saved views, search and a compact workspace.",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/app-shell.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/app-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "detail-page",
+      "type": "registry:block",
+      "title": "Detail Page",
+      "description": "Header, facts, tabs, content, and optional attention aside detail-page pattern.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/detail-page.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/detail-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fact-strip",
+      "type": "registry:block",
+      "title": "Fact Strip",
+      "description": "Record facts with aligned values and notes.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/fact-strip.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/fact-strip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "health-banner",
+      "type": "registry:block",
+      "title": "Health Banner",
+      "description": "Token-safe status banner for an AppShell subheader.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/status-word.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/health-banner.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/health-banner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "list-page",
+      "type": "registry:block",
+      "title": "List Page",
+      "description": "Filterable list layout with selection, evidence and status labels.",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/checkbox.json",
+        "https://design.m7kni.io/r/fact-cell.json",
+        "https://design.m7kni.io/r/input.json",
+        "https://design.m7kni.io/r/meter.json",
+        "https://design.m7kni.io/r/status-word.json",
+        "https://design.m7kni.io/r/table.json",
+        "https://design.m7kni.io/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/list-page.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/list-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings-page",
+      "type": "registry:block",
+      "title": "Settings Page",
+      "description": "A narrow form with a heading, description and actions.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/settings-page.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/settings-page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stage-track",
+      "type": "registry:block",
+      "title": "Stage Track",
+      "description": "Lifecycle stage track with complete, current, pending, and terminal states.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/blocks/stage-track.tsx",
+          "type": "registry:component",
+          "target": "src/components/blocks/stage-track.tsx"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "m7kni design system alert component.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "m7kni design system badge component.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "m7kni design system button component.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "m7kni design system checkbox component.",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "m7kni design system command component.",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "cmdk"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/dialog.json",
+        "https://design.m7kni.io/r/input-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/command.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "m7kni design system dialog component.",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "diff-view",
+      "type": "registry:ui",
+      "title": "Diff View",
+      "description": "Inline token-backed text revision diff.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/diff-view.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "m7kni design system dropdown-menu component.",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "fact-cell",
+      "type": "registry:ui",
+      "title": "Fact Cell",
+      "description": "One fact behind a row's status; a failed value carries shape, weight and underline.",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/status-word.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/fact-cell.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "m7kni design system input-group component.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/button.json",
+        "https://design.m7kni.io/r/input.json",
+        "https://design.m7kni.io/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "m7kni design system input component.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Compact semantic keyboard-key cap.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "m7kni design system label component.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "m7kni design system meter component.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/meter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "Styled native select for form fields and filter rows; keeps the browser's keyboard, form and type-ahead behaviour.",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/native-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "m7kni design system popover component.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "m7kni design system radio-group component.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "m7kni design system select component.",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "m7kni design system separator component.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "m7kni design system sheet component.",
+      "dependencies": [
+        "@base-ui/react",
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "m7kni design system skeleton component.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sonner",
+      "type": "registry:ui",
+      "title": "Sonner",
+      "description": "m7kni design system sonner component.",
+      "dependencies": [
+        "@phosphor-icons/react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sonner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "status-word",
+      "type": "registry:ui",
+      "title": "Status Word",
+      "description": "Seven states with Phosphor symbols, sentence-case labels and optional notes.",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/status-word.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "m7kni design system switch component.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table-group-row",
+      "type": "registry:ui",
+      "title": "Table Group Row",
+      "description": "Disclosure row for grouped records in a dense table.",
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/badge.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/table-group-row.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "m7kni design system table component.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "m7kni design system tabs component.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "m7kni design system textarea component.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "m7kni design system tooltip component.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "https://design.m7kni.io/r/utils.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "cn utility",
+      "description": "clsx + tailwind-merge class helper.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "src/lib/utils.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  ]
+}

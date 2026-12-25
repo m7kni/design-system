@@ -1,0 +1,28 @@
+# Orbit - m7kni design system
+
+> Shared web components, static styles and native tokens for apps and sites. Deep teal navigation, mint selection, Marigold actions and Space Grotesk. Light and dark themes.
+
+## Start here
+
+- [Foundations](FOUNDATIONS.md) - the approved design rules
+- [Design summary](DESIGN.md) - colours, typography, scales and motion generated from the tokens
+- [Agent skill](.claude/skills/design-system/SKILL.md) - apply and verify the system
+- [Adoption](docs/adoption.md) - install, upgrade and use the shared packages
+- [Signal](brand/construction.md) - product marks for each background
+
+## Voice and patterns
+
+- [Voice](docs/voice.md) - product language and glossary
+- [App shell](docs/patterns/app-shell.md) - navigation, search and layout
+- [List](docs/patterns/list-page.md) - filtering, selection and actions
+- [Record](docs/patterns/detail-page.md) - stable identity and changing evidence
+- [Settings](docs/patterns/settings.md) - editing at a readable width
+- [Confirmation](docs/patterns/confirm-destructive.md) - scope, consequences and safe cancellation
+- [States](docs/patterns/states.md) - loading, empty, failure and recovery
+
+## Assets
+
+- [Tokens](packages/tokens/dist/tokens.css) - semantic variables for light and dark
+- [Fonts](packages/ui/src/fonts.css) - Space Grotesk for self-hosting
+- [Theme](packages/ui/src/theme.css) - Tailwind v4 aliases
+- [Registry](packages/ui/registry.json) - installable components, blocks and utilities

@@ -1,0 +1,223 @@
+{
+  "$description": "Orbit primitives. Use the semantic colours in applications.",
+  "neutral": {
+    "0": {
+      "$value": "#ffffff"
+    },
+    "50": {
+      "$value": "#eef5f5"
+    },
+    "100": {
+      "$value": "#f6fafa"
+    },
+    "125": {
+      "$value": "#f2f7f7"
+    },
+    "150": {
+      "$value": "#eef5f5"
+    },
+    "200": {
+      "$value": "#d3f3ec"
+    },
+    "300": {
+      "$value": "#d0e2e2"
+    },
+    "350": {
+      "$value": "#bbd5d4"
+    },
+    "400": {
+      "$value": "#667f79"
+    },
+    "500": {
+      "$value": "#667f79"
+    },
+    "600": {
+      "$value": "#405d5d"
+    },
+    "700": {
+      "$value": "#405860"
+    },
+    "800": {
+      "$value": "#003f40"
+    },
+    "900": {
+      "$value": "#102e2e"
+    },
+    "$type": "color"
+  },
+  "neutralDark": {
+    "50": {
+      "$value": "#07191c"
+    },
+    "100": {
+      "$value": "#10282b"
+    },
+    "150": {
+      "$value": "#163335"
+    },
+    "200": {
+      "$value": "#1b3439"
+    },
+    "250": {
+      "$value": "#143d3d"
+    },
+    "300": {
+      "$value": "#25484b"
+    },
+    "350": {
+      "$value": "#335557"
+    },
+    "400": {
+      "$value": "#7b9993"
+    },
+    "500": {
+      "$value": "#7b9993"
+    },
+    "600": {
+      "$value": "#b4cdc8"
+    },
+    "700": {
+      "$value": "#d6efeb"
+    },
+    "800": {
+      "$value": "#f6fcf3"
+    },
+    "$type": "color"
+  },
+  "teal": {
+    "200": {
+      "$value": "#8cebd2"
+    },
+    "300": {
+      "$value": "#65e6cb"
+    },
+    "600": {
+      "$value": "#00645c"
+    },
+    "700": {
+      "$value": "#004c50"
+    },
+    "800": {
+      "$value": "#003f40"
+    },
+    "900": {
+      "$value": "#002e32"
+    },
+    "$type": "color",
+    "onMint": {
+      "$value": "#003532"
+    },
+    "processLight": {
+      "$value": "#005d5b"
+    },
+    "processDark": {
+      "$value": "#8cebd2"
+    },
+    "processFillLight": {
+      "$value": "#d8f5ef"
+    },
+    "processFillDark": {
+      "$value": "#113d3c"
+    }
+  },
+  "marigold": {
+    "400": {
+      "$value": "#ffbf47"
+    },
+    "$type": "color",
+    "edge": {
+      "$value": "#b4792b"
+    },
+    "ink": {
+      "$value": "#332100"
+    }
+  },
+  "petrol": {
+    "300": {
+      "$value": "{teal.300}"
+    },
+    "600": {
+      "$value": "{teal.600}"
+    },
+    "700": {
+      "$value": "{teal.700}"
+    },
+    "$description": "Legacy primitive aliases for source consumers.",
+    "$type": "color",
+    "softLight": {
+      "$value": "{neutral.200}"
+    },
+    "softDark": {
+      "$value": "{neutralDark.250}"
+    },
+    "inkDark": {
+      "$value": "{neutralDark.50}"
+    }
+  },
+  "green": {
+    "300": {
+      "$value": "#94e6b4"
+    },
+    "600": {
+      "$value": "#155d3a"
+    },
+    "$type": "color",
+    "fillLight": {
+      "$value": "#e2f6ec"
+    },
+    "fillDark": {
+      "$value": "#103e32"
+    }
+  },
+  "amber": {
+    "300": {
+      "$value": "#ffcf8a"
+    },
+    "600": {
+      "$value": "#7c4304"
+    },
+    "$type": "color",
+    "fillLight": {
+      "$value": "#fff0d6"
+    },
+    "fillDark": {
+      "$value": "#462f16"
+    }
+  },
+  "red": {
+    "300": {
+      "$value": "#ffad9f"
+    },
+    "600": {
+      "$value": "#a02b21"
+    },
+    "$type": "color",
+    "actionDark": {
+      "$value": "#c44b3d"
+    },
+    "actionEdgeDark": {
+      "$value": "#d16a5a"
+    },
+    "fillLight": {
+      "$value": "#ffebe7"
+    },
+    "fillDark": {
+      "$value": "#4f2526"
+    }
+  },
+  "slate": {
+    "300": {
+      "$value": "#b4cdc8"
+    },
+    "600": {
+      "$value": "#405860"
+    },
+    "$type": "color",
+    "fillLight": {
+      "$value": "#edf3f4"
+    },
+    "fillDark": {
+      "$value": "#1b3439"
+    }
+  }
+}

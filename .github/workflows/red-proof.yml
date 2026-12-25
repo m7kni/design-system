@@ -1,0 +1,191 @@
+name: Focused red-proof
+run-name: Red-proof of ${{ inputs.package }} at ${{ inputs.ref }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git branch, tag, or commit SHA to check out and test
+        required: true
+        type: string
+      package:
+        description: Test file or directory under packages/ui (e.g. packages/ui/test/table.test.tsx) or packages/tokens
+        required: true
+        type: string
+      run_pattern:
+        description: Optional Vitest -t test name regex (for packages/ui)
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: red-proof-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  red-proof:
+    name: Focused red-proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Validate inputs
+        id: validate
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+          INPUT_RUN_PATTERN: ${{ inputs.run_pattern }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$INPUT_REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || [[ "$INPUT_REF" == *..* ]] || [[ "$INPUT_REF" == */ ]]; then
+            echo "::error::Invalid ref: must be a safe branch, tag, or commit SHA"
+            exit 1
+          fi
+          if [[ ! "$INPUT_PACKAGE" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || [[ "$INPUT_PACKAGE" == *..* ]] || [[ "$INPUT_PACKAGE" == */ ]]; then
+            echo "::error::Invalid package: must be a relative path without '..' or trailing '/'"
+            exit 1
+          fi
+          if [[ -n "$INPUT_RUN_PATTERN" ]] && [[ "$INPUT_RUN_PATTERN" == *$'\n'* || "$INPUT_RUN_PATTERN" == *$'\r'* ]]; then
+            echo "::error::Invalid run_pattern: newlines are not allowed"
+            exit 1
+          fi
+
+          case "$INPUT_PACKAGE" in
+            packages/ui)
+              mode="ui"
+              target=""
+              ;;
+            packages/ui/*)
+              mode="ui"
+              target="${INPUT_PACKAGE#packages/ui/}"
+              ;;
+            packages/tokens)
+              mode="tokens"
+              target=""
+              if [[ -n "$INPUT_RUN_PATTERN" ]]; then
+                echo "::error::run_pattern is not supported for packages/tokens"
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::Invalid package '$INPUT_PACKAGE': expected packages/ui, packages/ui/<test-path>, or packages/tokens"
+              exit 1
+              ;;
+          esac
+
+          {
+            echo "mode=$mode"
+            echo "target=$target"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out target ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify checked-out target
+        env:
+          MODE: ${{ steps.validate.outputs.mode }}
+          TARGET: ${{ steps.validate.outputs.target }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          if [[ "$MODE" == "ui" && -n "$TARGET" && ! -e "packages/ui/$TARGET" ]]; then
+            echo "::error::Target path packages/ui/$TARGET does not exist at $(git rev-parse --short HEAD)"
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Install UI dependencies
+        if: steps.validate.outputs.mode == 'ui'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/ui && npm ci --no-fund --no-audit
+
+      - name: Install the test browser
+        if: steps.validate.outputs.mode == 'ui'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/ui && npx playwright install --with-deps chromium
+
+      - name: Run focused UI tests
+        if: steps.validate.outputs.mode == 'ui'
+        env:
+          TARGET: ${{ steps.validate.outputs.target }}
+          RUN_PATTERN: ${{ inputs.run_pattern }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$(mktemp)"
+          trap 'rm -f "$report"' EXIT
+
+          args=(--reporter=default --reporter=json "--outputFile.json=$report")
+          if [[ -n "$TARGET" ]]; then
+            args+=("$TARGET")
+          fi
+          if [[ -n "$RUN_PATTERN" ]]; then
+            args+=("--testNamePattern=$RUN_PATTERN")
+          fi
+
+          set +e
+          (cd packages/ui && ./node_modules/.bin/vitest run "${args[@]}")
+          status=$?
+          set -e
+
+          if [[ $status -ne 0 ]]; then
+            exit "$status"
+          fi
+
+          REPORT="$report" node --input-type=commonjs <<'NODE'
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync(process.env.REPORT, "utf8"));
+            const passed = report.numPassedTests || 0;
+            const failed = report.numFailedTests || 0;
+            if (passed + failed === 0) {
+              const skipped = report.numPendingTests || 0;
+              console.error(`::error::Vitest matched no active tests (passed=${passed}, failed=${failed}, skipped=${skipped})`);
+              process.exit(1);
+            }
+          NODE
+
+      - name: Install token dependencies
+        if: steps.validate.outputs.mode == 'tokens'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd packages/tokens && npm ci --no-fund --no-audit
+
+      - name: Set up uv
+        if: steps.validate.outputs.mode == 'tokens'
+        uses: rknightion/.github/.github/actions/setup-uv@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+
+      - name: Sync locked Python tooling
+        if: steps.validate.outputs.mode == 'tokens'
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --locked
+
+      - name: Set up just
+        if: steps.validate.outputs.mode == 'tokens'
+        uses: rknightion/.github/.github/actions/setup-just@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+
+      - name: Run token contrast gate
+        if: steps.validate.outputs.mode == 'tokens'
+        shell: bash
+        run: |
+          set -euo pipefail
+          just test

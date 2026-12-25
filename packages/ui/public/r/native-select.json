@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "native-select",
+  "title": "Native Select",
+  "description": "Styled native select for form fields and filter rows; keeps the browser's keyboard, form and type-ahead behaviour.",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/native-select.tsx",
+      "content": "import { CaretDownIcon } from \"@phosphor-icons/react\";\nimport type * as React from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\n// A styled native <select>. Use it where the browser's own control is the\n// right one: form fields and filter rows that need native keyboard, form\n// submission and type-ahead semantics. `Select` is the custom listbox for\n// pickers that need rich items. It is a one-row picker: `size` here is the\n// control height, and the native multi-row `size` and `multiple` attributes\n// are not supported.\n//\n// `className` styles the wrapper, so width and layout classes size the whole\n// control and the caret stays inside it. `selectClassName` reaches the inner\n// <select> (font, colour). The wrapper is a span so the control stays valid\n// inside a <label>.\ntype NativeSelectProps = Omit<React.ComponentProps<\"select\">, \"size\" | \"multiple\"> & {\n  size?: \"sm\" | \"default\";\n  selectClassName?: string;\n};\n\nfunction NativeSelect({\n  className,\n  selectClassName,\n  size = \"default\",\n  ...props\n}: NativeSelectProps) {\n  return (\n    <span\n      data-slot=\"native-select-wrapper\"\n      className={cn(\n        \"group/native-select relative block w-full min-w-0 has-[select:disabled]:opacity-50\",\n        className,\n      )}\n    >\n      <select\n        data-slot=\"native-select\"\n        data-size={size}\n        className={cn(\n          \"w-full min-w-0 appearance-none rounded-md border border-input bg-background py-1 pr-8 pl-3 text-base text-foreground transition-colors outline-hidden scheme-light focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=default]:h-9 data-[size=sm]:h-7 dark:scheme-dark\",\n          selectClassName,\n        )}\n        {...props}\n      />\n      <CaretDownIcon\n        weight=\"bold\"\n        aria-hidden=\"true\"\n        data-slot=\"native-select-icon\"\n        className=\"pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground select-none\"\n      />\n    </span>\n  );\n}\n\nfunction NativeSelectOption({ className, ...props }: React.ComponentProps<\"option\">) {\n  return (\n    <option\n      data-slot=\"native-select-option\"\n      className={cn(\"bg-popover text-popover-foreground\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction NativeSelectOptGroup({ className, ...props }: React.ComponentProps<\"optgroup\">) {\n  return (\n    <optgroup\n      data-slot=\"native-select-optgroup\"\n      className={cn(\"bg-popover text-popover-foreground\", className)}\n      {...props}\n    />\n  );\n}\n\nexport type { NativeSelectProps };\nexport { NativeSelect, NativeSelectOptGroup, NativeSelectOption };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

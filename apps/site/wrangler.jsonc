@@ -1,0 +1,18 @@
+// design.m7kni.io — public, read-only distribution point for the design system.
+// Static assets only: no Worker script, no runtime, and therefore no
+// observability config: nothing executes.
+//
+// dist/ is assembled by `just site-build` from the repo's canonical files —
+// never edit dist/ by hand and never commit it.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "design-m7kni-io",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "design.m7kni.io", "custom_domain": true }]
+}

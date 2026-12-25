@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-word",
+  "title": "Status Word",
+  "description": "Seven states with Phosphor symbols, sentence-case labels and optional notes.",
+  "dependencies": [
+    "@phosphor-icons/react"
+  ],
+  "registryDependencies": [
+    "https://design.m7kni.io/r/utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/status-word.tsx",
+      "content": "import {\n  ArchiveIcon,\n  CheckCircleIcon,\n  ClockIcon,\n  HourglassSimpleIcon,\n  MinusCircleIcon,\n  PlayCircleIcon,\n  WarningIcon,\n  WarningOctagonIcon,\n} from \"@phosphor-icons/react\";\nimport type * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\ntype Status = \"ok\" | \"warn\" | \"fail\" | \"running\" | \"queued\" | \"retired\" | \"info\";\n\n/** @deprecated Plain-text fallback for legacy exports. Render StatusWord in interfaces. */\nconst SHAPES: Record<Status, string> = {\n  ok: \"■\",\n  warn: \"◆\",\n  fail: \"●\",\n  running: \"▶\",\n  queued: \"◇\",\n  retired: \"□\",\n  info: \"○\",\n};\n\nconst WORDS: Record<Status, string> = {\n  ok: \"Success\",\n  warn: \"Warning\",\n  fail: \"Failure\",\n  running: \"Running\",\n  queued: \"Queued\",\n  retired: \"Retired\",\n  info: \"Information\",\n};\n\nconst icons = {\n  ok: CheckCircleIcon,\n  warn: WarningIcon,\n  fail: WarningOctagonIcon,\n  running: PlayCircleIcon,\n  queued: HourglassSimpleIcon,\n  retired: ArchiveIcon,\n  info: MinusCircleIcon,\n};\n\nconst tones = {\n  ok: \"bg-ok-soft text-ok\",\n  warn: \"bg-warn-soft text-warn\",\n  fail: \"bg-fail-soft text-fail\",\n  running: \"bg-running-soft text-running\",\n  queued: \"bg-queued-soft text-queued\",\n  retired: \"bg-(color:--nav-retired-backing) text-retired\",\n  info: \"bg-(color:--nav-info-backing) text-info\",\n};\n\n/**\n * Give the reader a symbol, a visible verdict and an optional reason.\n * A warning about age can sit next to the last known verdict.\n */\nfunction StatusWord({\n  status,\n  label = WORDS[status],\n  warning = \"setup\",\n  note,\n  layout = \"inline\",\n  quiet = false,\n  className,\n  ...props\n}: React.ComponentProps<\"span\"> & {\n  status: Status;\n  /** Product wording such as \"Compliant\" or \"Needs setup\". */\n  label?: string;\n  /** Show a clock for an age warning. Other warnings use a triangle. */\n  warning?: \"age\" | \"setup\";\n  note?: string;\n  layout?: \"inline\" | \"stacked\";\n  /** Soften success in a list where most rows need no action. */\n  quiet?: boolean;\n}) {\n  const Icon = status === \"warn\" && warning === \"age\" ? ClockIcon : icons[status];\n  const subdued = quiet && status === \"ok\";\n  return (\n    <span\n      data-slot=\"status-word\"\n      data-status={status}\n      data-layout={layout}\n      className={cn(\n        \"align-middle\",\n        layout === \"stacked\"\n          ? \"inline-flex flex-col items-start gap-1\"\n          : \"inline-flex items-center gap-2\",\n        className,\n      )}\n      {...props}\n    >\n      <span\n        className={cn(\n          \"inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-sm leading-[18px] font-semibold\",\n          subdued ? \"text-ink-muted\" : tones[status],\n          !subdued &&\n            status !== \"info\" &&\n            status !== \"retired\" &&\n            \"ring-1 ring-current/12 ring-inset\",\n        )}\n      >\n        <Icon\n          aria-hidden=\"true\"\n          data-family=\"phosphor\"\n          weight=\"duotone\"\n          size={17}\n          className=\"shrink-0\"\n        />\n        {label}\n      </span>\n      {note ? <span className=\"text-sm text-ink-muted\">{note}</span> : null}\n    </span>\n  );\n}\n\nexport type { Status as StatusWordStatus };\nexport { SHAPES as statusShapes, StatusWord, WORDS as statusWords };\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

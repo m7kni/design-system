@@ -1,0 +1,104 @@
+name: Deploy site
+
+# Builds design.m7kni.io (registry + agent docs + tokens + fonts, static assets
+# only) and deploys it on every push to main. The site is assembled from files
+# across the whole repo, so this deliberately triggers on all of main rather
+# than a paths: filter that would rot as the site grows.
+#
+# Pull requests get the build + dry-run gate without the deploy, in a job that
+# cannot request an OIDC token.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-deploy-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+
+      - name: Install the Worker toolchain
+        run: npm ci
+        working-directory: apps/site
+
+      - name: Assemble the site
+        run: node apps/site/build.mjs
+
+      # A dry run reads the whole config; a bad assets directory or route fails
+      # here instead of at deploy time.
+      - name: Check the Worker configuration
+        run: npm run check
+        working-directory: apps/site
+
+  # The only job that may request an OIDC token. The ref check is not redundant
+  # with the event check: workflow_dispatch can be aimed at any branch or tag.
+  # It restores no package cache.
+  deploy:
+    needs: [verify]
+    if: github.repository == 'm7kni/design-system' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # exchanged for an OpenBao token; required by bao-secret
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      - name: Install the Worker toolchain
+        run: npm ci
+        working-directory: apps/site
+
+      - name: Assemble the site
+        run: node apps/site/build.mjs
+
+      # The deploy credential is read for this run and is not stored in GitHub. The role admits only this
+      # repository's main branch on a GitHub-hosted runner.
+      - name: Read the deploy credential from OpenBao
+        uses: rknightion/.github/.github/actions/bao-secret@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+        with:
+          role: brewmdm-design-system
+          path: brewmdm/design-system
+          tailscale-client-id: ${{ secrets.TS_WIF_CLIENT_ID }}
+          tailscale-audience: ${{ secrets.TS_WIF_AUDIENCE }}
+          join-tailnet: "true"
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/site
