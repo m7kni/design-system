@@ -182,31 +182,160 @@ export interface ListPageProps extends React.ComponentProps<"div"> {
   onSelectedChange?: (selected: Set<string>) => void;
 }
 
-function PlanCell({ line }: { line?: ListPlan["lines"][string] }) {
+function PlanCell({ text, applies }: { text?: string; applies?: boolean }) {
   return (
     <TableCell
       data-slot="plan-cell"
-      data-applies={line?.applies ? "" : undefined}
-      className={cn("border-l border-strong", line && "bg-accent-soft")}
+      data-applies={applies ? "" : undefined}
+      className={cn("border-l border-strong", text !== undefined && "bg-accent-soft")}
     >
-      {line ? (
-        <span className={line.applies ? "font-semibold text-ink" : "text-ink-muted"}>
-          {line.applies && (
+      {text !== undefined ? (
+        <span className={applies ? "font-semibold text-ink" : "text-ink-muted"}>
+          {applies && (
             <ArrowRightIcon weight="bold" aria-hidden className="mr-2 inline-block text-primary" />
           )}
-          {line.text}
+          {text}
         </span>
       ) : null}
     </TableCell>
   );
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
+
+function rowSearchFields(row: ListRow): string[] {
+  const fields = [row.identifier.toLowerCase(), row.owner.toLowerCase()];
+  if (row.ownerDetail) fields.push(row.ownerDetail.toLowerCase());
+  if (row.statusLabel) fields.push(row.statusLabel.toLowerCase());
+  if (row.statusNote) fields.push(row.statusNote.toLowerCase());
+  if (row.facts) {
+    for (const fact of Object.values(row.facts)) {
+      fields.push(fact.value.toLowerCase());
+    }
+  }
+  return fields;
+}
+
+interface ListPageRowProps {
+  row: ListRow;
+  isSelected: boolean;
+  quietRows: boolean;
+  factColumns?: FactColumn[];
+  hasPlan: boolean;
+  planText?: string;
+  planApplies?: boolean;
+  onToggleRow: (row: ListRow, checked: boolean) => void;
+}
+
+const ListPageRow = React.memo(function ListPageRow({
+  row,
+  isSelected,
+  quietRows,
+  factColumns,
+  hasPlan,
+  planText,
+  planApplies,
+  onToggleRow,
+}: ListPageRowProps) {
+  const handleCheckedChange = React.useCallback(
+    (checked: boolean) => onToggleRow(row, checked),
+    [onToggleRow, row],
+  );
+
+  return (
+    <TableRow
+      data-state={isSelected ? "selected" : undefined}
+      aria-selected={isSelected}
+      className={cn(
+        quietRows && QUIET.includes(row.status)
+          ? "h-(--row-quiet) [&>td]:py-0"
+          : "h-(--row-table) [&>td]:py-1",
+        "@max-lg/list:h-(--row-narrow)",
+        isSelected && "shadow-[inset_3px_0_0_var(--color-bg-accent)]",
+      )}
+    >
+      <TableCell>
+        <Checkbox
+          aria-label={`Select ${row.identifier}`}
+          checked={isSelected}
+          onCheckedChange={handleCheckedChange}
+        />
+      </TableCell>
+      <TableCell className="text-lg font-semibold text-ink @max-lg/list:text-sm">
+        <span className="flex items-center gap-2">
+          {row.icon ? (
+            <span className="text-ink-muted @max-lg/list:hidden" aria-hidden>
+              {row.icon}
+            </span>
+          ) : (
+            <span className={cn("size-1.5 rounded-full", row.online ? "bg-ok" : "bg-strong")}>
+              <span className="sr-only">{row.online ? "Online" : "Offline"}</span>
+            </span>
+          )}
+          {row.href ? (
+            <a
+              href={row.href}
+              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {row.identifier}
+            </a>
+          ) : (
+            row.identifier
+          )}
+        </span>
+      </TableCell>
+      <TableCell>
+        <StatusWord
+          status={row.status}
+          label={row.statusLabel}
+          warning={row.warning}
+          note={row.statusNote}
+          quiet={quietRows}
+          className="align-middle"
+        />
+      </TableCell>
+      <TableCell className="text-ink-soft">
+        {row.owner}
+        {row.ownerDetail && <span className="ml-2 text-ink-muted">{row.ownerDetail}</span>}
+      </TableCell>
+      {factColumns ? (
+        factColumns.map((column) => {
+          const fact = row.facts?.[column.key];
+          return (
+            <TableCell key={column.key} className={cn(column.align === "right" && "text-right")}>
+              {fact && <FactCell status={fact.status}>{fact.value}</FactCell>}
+            </TableCell>
+          );
+        })
+      ) : (
+        <>
+          <TableCell className="text-right">
+            {row.outdated !== undefined && (
+              <Meter
+                aria-label="Outdated packages"
+                className="min-w-20 align-middle"
+                value={row.outdated}
+                max={row.outdatedMax}
+                failAt={
+                  row.outdatedMax === undefined ? undefined : Math.ceil(row.outdatedMax * 0.6)
+                }
+              />
+            )}
+          </TableCell>
+          <TableCell className="text-ink-muted">{row.lastSeen}</TableCell>
+        </>
+      )}
+      {hasPlan && <PlanCell text={planText} applies={planApplies} />}
+    </TableRow>
+  );
+});
+
 function matchesDefaultSegment(row: ListRow, segment: string) {
   if (segment === "Issues") return row.status === "warn" || row.status === "fail";
   if (segment === "Outdated") return (row.outdated ?? 0) > 0;
-  return [row.status, row.statusLabel].some(
-    (value) => value?.toLowerCase() === segment.toLowerCase(),
-  );
+  const lower = segment.toLowerCase();
+  return row.status.toLowerCase() === lower || row.statusLabel?.toLowerCase() === lower;
 }
 
 export function ListPage({
@@ -231,15 +360,39 @@ export function ListPage({
 }: ListPageProps) {
   const [internalSelected, setInternalSelected] = React.useState<Set<string>>(new Set());
   const selection = selected ?? internalSelected;
-  const toggle = (targets: ListRow[], checked: boolean) => {
-    const next = new Set(selection);
+  const selectionStateRef = React.useRef({
+    selection,
+    isControlled: selected !== undefined,
+    onSelectedChange,
+  });
+  useIsomorphicLayoutEffect(() => {
+    selectionStateRef.current = {
+      selection,
+      isControlled: selected !== undefined,
+      onSelectedChange,
+    };
+  });
+  const toggle = React.useCallback((targets: ListRow[], checked: boolean) => {
+    const {
+      selection: current,
+      isControlled,
+      onSelectedChange: notify,
+    } = selectionStateRef.current;
+    const next = new Set(current);
     for (const row of targets) {
       if (checked) next.add(row.id);
       else next.delete(row.id);
     }
-    if (!selected) setInternalSelected(next);
-    onSelectedChange?.(next);
-  };
+    if (!isControlled) {
+      selectionStateRef.current.selection = next;
+      setInternalSelected(next);
+    }
+    notify?.(next);
+  }, []);
+  const toggleRow = React.useCallback(
+    (row: ListRow, checked: boolean) => toggle([row], checked),
+    [toggle],
+  );
   const first = segments[0] ?? "";
   const [internalFilter, setInternalFilter] = React.useState<ListFilter>({
     query: "",
@@ -253,22 +406,31 @@ export function ListPage({
   };
   const search = React.useRef<HTMLInputElement>(null);
   const term = query.trim().toLowerCase();
-  const visible = rows.filter((row) => {
-    if (active !== first && !matchesSegment(row, active)) return false;
-    return (
-      !term ||
-      [
-        row.identifier,
-        row.owner,
-        row.ownerDetail,
-        row.statusLabel,
-        row.statusNote,
-        ...Object.values(row.facts ?? {}).map((fact) => fact.value),
-      ].some((field) => field?.toLowerCase().includes(term))
-    );
-  });
-  const allChecked = visible.length > 0 && visible.every((row) => selection.has(row.id));
-  const someChecked = !allChecked && visible.some((row) => selection.has(row.id));
+  const indexedRows = React.useMemo(
+    () => rows.map((row) => ({ row, fields: rowSearchFields(row) })),
+    [rows],
+  );
+  const visible = React.useMemo(() => {
+    if (active === first && !term) return rows;
+    const out: ListRow[] = [];
+    for (const { row, fields } of indexedRows) {
+      if (active !== first && !matchesSegment(row, active)) continue;
+      if (term && !fields.some((field) => field.includes(term))) continue;
+      out.push(row);
+    }
+    return out;
+  }, [rows, indexedRows, active, first, matchesSegment, term]);
+  const { allChecked, someChecked } = React.useMemo(() => {
+    if (visible.length === 0) return { allChecked: false, someChecked: false };
+    let selectedCount = 0;
+    for (const row of visible) {
+      if (selection.has(row.id)) selectedCount++;
+    }
+    return {
+      allChecked: selectedCount === visible.length,
+      someChecked: selectedCount > 0 && selectedCount < visible.length,
+    };
+  }, [visible, selection]);
 
   return (
     <div
@@ -324,11 +486,7 @@ export function ListPage({
             {resultSummary}
           </span>
         </div>
-        <TabsContent
-          key={active}
-          value={active}
-          className="min-h-32 [&>[data-slot=table-container]]:h-full"
-        >
+        <TabsContent value={active} className="min-h-32 [&>[data-slot=table-container]]:h-full">
           {!visible.length ? (
             !rows.length && empty ? (
               empty
@@ -385,107 +543,23 @@ export function ListPage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visible.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    data-state={selection.has(row.id) ? "selected" : undefined}
-                    aria-selected={selection.has(row.id)}
-                    className={cn(
-                      quietRows && QUIET.includes(row.status)
-                        ? "h-(--row-quiet) [&>td]:py-0"
-                        : "h-(--row-table) [&>td]:py-1",
-                      "@max-lg/list:h-(--row-narrow)",
-                      selection.has(row.id) && "shadow-[inset_3px_0_0_var(--color-bg-accent)]",
-                    )}
-                  >
-                    <TableCell>
-                      <Checkbox
-                        aria-label={`Select ${row.identifier}`}
-                        checked={selection.has(row.id)}
-                        onCheckedChange={(checked) => toggle([row], checked)}
-                      />
-                    </TableCell>
-                    <TableCell className="text-lg font-semibold text-ink @max-lg/list:text-sm">
-                      <span className="flex items-center gap-2">
-                        {row.icon ? (
-                          <span className="text-ink-muted @max-lg/list:hidden" aria-hidden>
-                            {row.icon}
-                          </span>
-                        ) : (
-                          <span
-                            className={cn(
-                              "size-1.5 rounded-full",
-                              row.online ? "bg-ok" : "bg-strong",
-                            )}
-                          >
-                            <span className="sr-only">{row.online ? "Online" : "Offline"}</span>
-                          </span>
-                        )}
-                        {row.href ? (
-                          <a
-                            href={row.href}
-                            className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                          >
-                            {row.identifier}
-                          </a>
-                        ) : (
-                          row.identifier
-                        )}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <StatusWord
-                        status={row.status}
-                        label={row.statusLabel}
-                        warning={row.warning}
-                        note={row.statusNote}
-                        quiet={quietRows}
-                        className="align-middle"
-                      />
-                    </TableCell>
-                    <TableCell className="text-ink-soft">
-                      {row.owner}
-                      {row.ownerDetail && (
-                        <span className="ml-2 text-ink-muted">{row.ownerDetail}</span>
-                      )}
-                    </TableCell>
-                    {factColumns ? (
-                      factColumns.map((column) => {
-                        const fact = row.facts?.[column.key];
-                        return (
-                          <TableCell
-                            key={column.key}
-                            className={cn(column.align === "right" && "text-right")}
-                          >
-                            {fact && <FactCell status={fact.status}>{fact.value}</FactCell>}
-                          </TableCell>
-                        );
-                      })
-                    ) : (
-                      <>
-                        <TableCell className="text-right">
-                          {row.outdated !== undefined && (
-                            <Meter
-                              aria-label="Outdated packages"
-                              className="min-w-20 align-middle"
-                              value={row.outdated}
-                              max={row.outdatedMax}
-                              failAt={
-                                row.outdatedMax === undefined
-                                  ? undefined
-                                  : Math.ceil(row.outdatedMax * 0.6)
-                              }
-                            />
-                          )}
-                        </TableCell>
-                        <TableCell className="text-ink-muted">{row.lastSeen}</TableCell>
-                      </>
-                    )}
-                    {plan && (
-                      <PlanCell line={selection.has(row.id) ? plan.lines[row.id] : undefined} />
-                    )}
-                  </TableRow>
-                ))}
+                {visible.map((row) => {
+                  const isSelected = selection.has(row.id);
+                  const planLine = isSelected && plan ? plan.lines[row.id] : undefined;
+                  return (
+                    <ListPageRow
+                      key={row.id}
+                      row={row}
+                      isSelected={isSelected}
+                      quietRows={quietRows}
+                      factColumns={factColumns}
+                      hasPlan={Boolean(plan)}
+                      planText={planLine?.text}
+                      planApplies={planLine?.applies}
+                      onToggleRow={toggleRow}
+                    />
+                  );
+                })}
               </TableBody>
             </Table>
           )}
