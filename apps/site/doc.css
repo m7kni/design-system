@@ -320,10 +320,7 @@ details.frontmatter .code-block {
 
 @media (prefers-reduced-motion: no-preference) {
   .doc-sidebar li a,
-  .raw-link,
-  .copy-button {
-    transition:
-      background-color var(--duration-base) var(--ease-glide),
-      color var(--duration-base) var(--ease-glide);
+  .raw-link {
+    transition: background-color var(--duration-base) var(--ease-glide);
   }
 }
