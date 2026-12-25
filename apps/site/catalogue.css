@@ -183,11 +183,28 @@ input::placeholder {
   margin-top: 22px;
 }
 #filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 4px 8px 0;
+  vertical-align: middle;
 }
 [aria-pressed="true"] {
-  background: var(--color-bg-nav);
-  color: var(--color-fg-on-nav);
+  background: var(--color-bg-accent);
+  color: var(--color-fg-on-accent);
+}
+[aria-pressed="true"]:hover {
+  background: var(--color-accent-hover);
+  border-color: transparent;
+}
+[aria-pressed="true"]::before {
+  content: "";
+  width: 6px;
+  height: 10px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: rotate(45deg) translate(-1px, -1px);
+  flex-shrink: 0;
 }
 #results {
   margin: 8px 0 12px;
@@ -235,8 +252,7 @@ li::after {
     padding-block: 12px;
   }
   nav {
-    order: 3;
-    flex-basis: 100%;
+    flex-wrap: wrap;
     gap: 16px;
     font-size: 14px;
   }
