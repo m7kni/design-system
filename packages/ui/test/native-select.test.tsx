@@ -8,6 +8,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 
+import { contrast, painted } from "./contrast";
 import { mount, must, runAxe, setTheme, settle } from "./harness";
 
 function RoleField(props: React.ComponentProps<typeof NativeSelect>) {
@@ -29,32 +30,6 @@ function select(host: HTMLElement): HTMLSelectElement {
   const el = host.querySelector<HTMLSelectElement>('select[data-slot="native-select"]');
   if (!el) throw new Error("no native select");
   return el;
-}
-
-/** sRGB bytes of a computed colour painted over `under`, via a 1x1 canvas. */
-function painted(color: string, under = "#fff"): [number, number, number] {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 1;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw new Error("no 2d canvas context");
-  ctx.fillStyle = under;
-  ctx.fillRect(0, 0, 1, 1);
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 1, 1);
-  const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
-  return [r, g, b];
-}
-
-function contrast(a: [number, number, number], b: [number, number, number]): number {
-  const lum = ([r, g, bl]: [number, number, number]) => {
-    const [lr, lg, lb] = [r, g, bl]
-      .map((v) => v / 255)
-      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * (lr ?? 0) + 0.7152 * (lg ?? 0) + 0.0722 * (lb ?? 0);
-  };
-  const la = lum(a);
-  const lb = lum(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
 describe("NativeSelect", () => {

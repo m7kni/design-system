@@ -24,7 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-import { contrastOn, painted } from "./contrast";
+import { composite, contrastOn, painted } from "./contrast";
 import { interact, mount, must, runAxe, setTheme, settle } from "./harness";
 
 /** The computed value of a token, resolved the same way the browser paints it. */
@@ -38,24 +38,13 @@ function tokenColor(token: string): string {
 }
 
 /**
- * A CSS colour as sRGB bytes. Chromium builds disagree on how they serialise
- * computed colours (rgb() locally, oklab() on CI), so compare painted bytes.
+ * Same colour after sRGB conversion, within one byte per channel.
+ * Chromium builds disagree on how they serialise computed colours (rgb() locally,
+ * oklab() on CI), so compare painted bytes.
  */
-function srgb(color: string): number[] {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 1;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw new Error("no 2d canvas context");
-  ctx.fillStyle = "#000";
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 1, 1);
-  return [...ctx.getImageData(0, 0, 1, 1).data];
-}
-
-/** Same colour after sRGB conversion, within one byte per channel. */
 function expectSameColour(actual: string, expected: string) {
-  const a = srgb(actual);
-  const e = srgb(expected);
+  const a = composite(actual);
+  const e = composite(expected);
   const close = a.every((v, i) => Math.abs(v - (e[i] ?? 0)) <= 1);
   expect(close, `${actual} -> [${a}] vs ${expected} -> [${e}]`).toBe(true);
 }
