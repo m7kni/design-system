@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.2.0](https://github.com/m7kni/design-system/compare/ui-v3.1.1...ui-v3.2.0) (2026-12-25)
+
+
+### Features
+
+* **site:** add install commands, dependencies and previews for catalogue items ([#29](https://github.com/m7kni/design-system/issues/29)) ([40c796a](https://github.com/m7kni/design-system/commit/40c796ae1ac6cb99948ae44a4af406b72a94f03a))
+* **site:** generate readable HTML installation and pattern guide pages with link verification ([#23](https://github.com/m7kni/design-system/issues/23)) ([1c197bc](https://github.com/m7kni/design-system/commit/1c197bcac402af3930d67ac42cc87faa72b6ce32))
+* **site:** generate visual semantic token reference page ([#27](https://github.com/m7kni/design-system/issues/27)) ([300c3cf](https://github.com/m7kni/design-system/commit/300c3cf219d0b8181f8bdfed2fd3b2a85d5e5d37))
+
+
+### Bug Fixes
+
+* **site:** add non-colour pressed filter cue, align mobile header focus order, and name filter group ([#20](https://github.com/m7kni/design-system/issues/20)) ([dcd9e9d](https://github.com/m7kni/design-system/commit/dcd9e9dbdd036d2e32adfa011a7d3628396f59a7))
+* **ui:** add meter ARIA semantics, non-colour failure cue, and 3:1 track edge ring ([#25](https://github.com/m7kni/design-system/issues/25)) ([401c932](https://github.com/m7kni/design-system/commit/401c9324e5c1638f443ef01c3c2b7da63d2b806b))
+* **ui:** announce FactStrip and ListPage status and keep forced-colours focus ([#26](https://github.com/m7kni/design-system/issues/26)) ([0edffb2](https://github.com/m7kni/design-system/commit/0edffb277a095ecfb6a09931478862e16c936763))
+* **ui:** coalesce Table scroll and mutation measurements per animation frame ([#21](https://github.com/m7kni/design-system/issues/21)) ([f3bfffa](https://github.com/m7kni/design-system/commit/f3bfffabd5cfe9fa59a532a733c41f74ecd2edd2))
+* **ui:** memoize ListPage filtering and rows and keep table mounted ([#28](https://github.com/m7kni/design-system/issues/28)) ([0de7bbd](https://github.com/m7kni/design-system/commit/0de7bbd1518db7db2e30dba6c31d4acf55f30b20))
+
 ## 3.1.1 (2026-12-24)
 
 
