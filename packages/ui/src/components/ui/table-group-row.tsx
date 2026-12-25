@@ -31,7 +31,7 @@ function TableGroupRow({
           type="button"
           aria-expanded={expanded}
           onClick={onToggle}
-          className="flex w-full items-center gap-2 px-3 py-1 text-left text-base text-ink-soft outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="flex w-full items-center gap-2 px-3 py-1 text-left text-base text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
         >
           <CaretRightIcon
             weight="bold"

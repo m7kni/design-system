@@ -90,7 +90,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
         data-overflowing={overflowing ? "" : undefined}
         // Keep scrollable regions keyboard-reachable (axe scrollable-region-focusable).
         tabIndex={overflowing ? 0 : undefined}
-        className="@container relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="@container relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
       >
         <table
           data-slot="table"
