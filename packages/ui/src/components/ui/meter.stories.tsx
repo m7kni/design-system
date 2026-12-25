@@ -13,10 +13,10 @@ export const Bands: Story = {
   args: { value: 7 },
   render: (args) => (
     <div className="grid w-40 gap-2 text-sm">
-      <Meter value={0} className="justify-self-end" />
-      <Meter value={args.value} className="justify-self-end" />
-      <Meter value={14} className="justify-self-end" />
-      <Meter value={24} className="justify-self-end" />
+      <Meter aria-label="Outdated packages" value={0} className="justify-self-end" />
+      <Meter aria-label="Outdated packages" value={args.value} className="justify-self-end" />
+      <Meter aria-label="Outdated packages" value={14} className="justify-self-end" />
+      <Meter aria-label="Outdated packages" value={24} className="justify-self-end" />
     </div>
   ),
 };
