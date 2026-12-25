@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "textarea",
   "title": "Textarea",
-  "description": "m7kni design system textarea component.",
+  "description": "Multi-line text input with Orbit focus ring and validation styling.",
   "dependencies": [],
   "registryDependencies": [
     "https://design.m7kni.io/r/utils.json"

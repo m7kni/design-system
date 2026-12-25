@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "switch",
   "title": "Switch",
-  "description": "m7kni design system switch component.",
+  "description": "Binary toggle control for settings and preference rows.",
   "dependencies": [
     "@base-ui/react"
   ],

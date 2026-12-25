@@ -301,6 +301,104 @@ details.frontmatter .code-block {
   max-width: none;
 }
 
+.doc-prose.item-detail {
+  max-width: 88ch;
+}
+
+.item-eyebrow {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-fg-muted);
+}
+
+.item-lead {
+  font-size: var(--font-size-xl);
+  color: var(--color-fg-soft);
+  margin: 0 0 var(--space-5);
+}
+
+.item-story-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.doc-prose .item-story-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--row-quiet);
+  padding: 2px var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-default);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.doc-prose .item-story-tab:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-fg-default);
+  text-decoration: none;
+}
+
+.doc-prose .item-story-tab[aria-current="true"] {
+  background: var(--color-bg-selected);
+  border-color: var(--color-bg-accent);
+  color: var(--color-fg-default);
+}
+
+.item-preview {
+  margin: 0 0 var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-group);
+  background: var(--color-bg-canvas);
+  overflow: hidden;
+}
+
+.item-preview-frame {
+  display: block;
+  width: 100%;
+  height: 340px;
+  border: 0;
+  background: var(--color-bg-canvas);
+}
+
+.item-preview-frame--block {
+  height: 540px;
+}
+
+.item-preview-empty {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-group);
+  background: var(--color-bg-surface);
+  color: var(--color-fg-soft);
+}
+
+.doc-prose .item-preview-empty p:last-child {
+  margin-bottom: 0;
+}
+
+.item-preview-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-fg-muted);
+}
+
+.item-deps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.item-deps li {
+  margin-bottom: 0;
+}
+
 .doc-prose.token-reference > .token-intro {
   max-width: 72ch;
 }

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "checkbox",
   "title": "Checkbox",
-  "description": "m7kni design system checkbox component.",
+  "description": "Base UI check box with Phosphor check and indeterminate icons for selection and forms.",
   "dependencies": [
     "@base-ui/react",
     "@phosphor-icons/react"

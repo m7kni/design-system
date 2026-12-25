@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "popover",
   "title": "Popover",
-  "description": "m7kni design system popover component.",
+  "description": "Floating anchored panel for secondary details, filters and quick forms.",
   "dependencies": [
     "@base-ui/react"
   ],

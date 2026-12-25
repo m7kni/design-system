@@ -13,15 +13,55 @@ const BLOCK_DESCRIPTIONS = {
 };
 
 const COMPONENT_DESCRIPTIONS = {
+  alert: "Callout banner for status notices with default, ok, warn and destructive tones.",
+  badge: "Compact inline tag for counts, categories and short metadata labels.",
+  button:
+    "Action trigger with Marigold primary fill, secondary variants and focus-preserving busy state.",
+  checkbox:
+    "Base UI check box with Phosphor check and indeterminate icons for selection and forms.",
+  command: "Searchable command palette and filterable action list built on cmdk.",
+  dialog: "Modal confirmation and form dialog with focus management and backdrop.",
+  "diff-view": "Inline token-backed text revision diff.",
+  "dropdown-menu": "Action and filter menu with grouped items, shortcuts, checkboxes and submenus.",
   "fact-cell":
     "One fact behind a row's status; a failed value carries shape, weight and underline.",
-  "diff-view": "Inline token-backed text revision diff.",
+  input: "Single-line text input with Orbit borders, focus ring and invalid state.",
+  "input-group":
+    "Input or textarea wrapper with inline leading and trailing icons, text or buttons.",
   kbd: "Compact semantic keyboard-key cap.",
+  label: "Accessible form control label paired with inputs, switches and selectors.",
+  meter:
+    "Inline magnitude bar for table cells that omits the track at zero and escalates at failAt.",
   "native-select":
     "Styled native select for form fields and filter rows; keeps the browser's keyboard, form and type-ahead behaviour.",
+  popover: "Floating anchored panel for secondary details, filters and quick forms.",
+  "radio-group": "Mutually exclusive choice group backed by Base UI radio primitives.",
+  select: "Accessible custom dropdown select for options that need rich labels or grouping.",
+  separator: "Hairline horizontal or vertical rule separating groups and layout sections.",
+  sheet: "Slide-over side or bottom drawer for saved views, editors and secondary flows.",
+  skeleton: "Muted placeholder block shown while list rows or record content load.",
+  sonner: "Toast notification container with Phosphor status icons and Orbit surface tokens.",
   "status-word": "Seven states with Phosphor symbols, sentence-case labels and optional notes.",
+  switch: "Binary toggle control for settings and preference rows.",
+  table:
+    "Dense, tabular-numeral data table with sticky header support and optional wrapping cells.",
   "table-group-row": "Disclosure row for grouped records in a dense table.",
+  tabs: "Segmented and line-style tab switcher with keyboard navigation and panels.",
+  textarea: "Multi-line text input with Orbit focus ring and validation styling.",
+  tooltip: "Floating hover and focus hint for icon buttons and truncated metadata.",
 };
+
+const GENERIC_DESCRIPTION_RE = /^m7kni design system .+ (component|block)\.$/i;
+
+function requireDescription(descriptions, name, kind) {
+  const description = descriptions[name]?.trim();
+  if (!description || GENERIC_DESCRIPTION_RE.test(description)) {
+    throw new Error(
+      `Missing bespoke description for ${kind} "${name}" in scripts-build-registry.mjs`,
+    );
+  }
+  return description;
+}
 
 // The registry installs tokens at src/tokens.css (see the theme item's targets),
 // so the installed theme.css must import ./tokens.css, not the repo-relative path.
@@ -86,7 +126,7 @@ const items = [
       name,
       type: "registry:block",
       title: name.replace(/(^|-)(\w)/g, (_, __, c) => ` ${c.toUpperCase()}`).trim(),
-      description: BLOCK_DESCRIPTIONS[name] ?? `m7kni design system ${name} block.`,
+      description: requireDescription(BLOCK_DESCRIPTIONS, name, "block"),
       ...dependenciesFor("blocks", name),
       files: [
         {
@@ -100,7 +140,7 @@ const items = [
     name,
     type: "registry:ui",
     title: name.replace(/(^|-)(\w)/g, (_, __, c) => ` ${c.toUpperCase()}`).trim(),
-    description: COMPONENT_DESCRIPTIONS[name] ?? `m7kni design system ${name} component.`,
+    description: requireDescription(COMPONENT_DESCRIPTIONS, name, "component"),
     ...dependenciesFor("ui", name),
     files: [{ path: `src/components/ui/${name}.tsx`, type: "registry:ui" }],
   })),

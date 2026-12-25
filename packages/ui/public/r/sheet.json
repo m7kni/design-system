@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sheet",
   "title": "Sheet",
-  "description": "m7kni design system sheet component.",
+  "description": "Slide-over side or bottom drawer for saved views, editors and secondary flows.",
   "dependencies": [
     "@base-ui/react",
     "@phosphor-icons/react"

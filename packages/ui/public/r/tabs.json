@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tabs",
   "title": "Tabs",
-  "description": "m7kni design system tabs component.",
+  "description": "Segmented and line-style tab switcher with keyboard navigation and panels.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"

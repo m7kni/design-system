@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "select",
   "title": "Select",
-  "description": "m7kni design system select component.",
+  "description": "Accessible custom dropdown select for options that need rich labels or grouping.",
   "dependencies": [
     "@base-ui/react",
     "@phosphor-icons/react"

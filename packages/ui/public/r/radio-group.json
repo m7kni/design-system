@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "radio-group",
   "title": "Radio Group",
-  "description": "m7kni design system radio-group component.",
+  "description": "Mutually exclusive choice group backed by Base UI radio primitives.",
   "dependencies": [
     "@base-ui/react"
   ],

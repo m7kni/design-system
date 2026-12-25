@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sonner",
   "title": "Sonner",
-  "description": "m7kni design system sonner component.",
+  "description": "Toast notification container with Phosphor status icons and Orbit surface tokens.",
   "dependencies": [
     "@phosphor-icons/react",
     "sonner"

@@ -156,7 +156,7 @@
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
-      "description": "m7kni design system alert component.",
+      "description": "Callout banner for status notices with default, ok, warn and destructive tones.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -174,7 +174,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "m7kni design system badge component.",
+      "description": "Compact inline tag for counts, categories and short metadata labels.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -193,7 +193,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "m7kni design system button component.",
+      "description": "Action trigger with Marigold primary fill, secondary variants and focus-preserving busy state.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -212,7 +212,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "m7kni design system checkbox component.",
+      "description": "Base UI check box with Phosphor check and indeterminate icons for selection and forms.",
       "dependencies": [
         "@base-ui/react",
         "@phosphor-icons/react"
@@ -231,7 +231,7 @@
       "name": "command",
       "type": "registry:ui",
       "title": "Command",
-      "description": "m7kni design system command component.",
+      "description": "Searchable command palette and filterable action list built on cmdk.",
       "dependencies": [
         "@phosphor-icons/react",
         "cmdk"
@@ -252,7 +252,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "m7kni design system dialog component.",
+      "description": "Modal confirmation and form dialog with focus management and backdrop.",
       "dependencies": [
         "@base-ui/react",
         "@phosphor-icons/react"
@@ -288,7 +288,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
-      "description": "m7kni design system dropdown-menu component.",
+      "description": "Action and filter menu with grouped items, shortcuts, checkboxes and submenus.",
       "dependencies": [
         "@base-ui/react",
         "@phosphor-icons/react"
@@ -326,7 +326,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "Input Group",
-      "description": "m7kni design system input-group component.",
+      "description": "Input or textarea wrapper with inline leading and trailing icons, text or buttons.",
       "dependencies": [
         "class-variance-authority"
       ],
@@ -347,7 +347,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "m7kni design system input component.",
+      "description": "Single-line text input with Orbit borders, focus ring and invalid state.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -381,7 +381,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "m7kni design system label component.",
+      "description": "Accessible form control label paired with inputs, switches and selectors.",
       "dependencies": [],
       "registryDependencies": [
         "https://design.m7kni.io/r/utils.json"
@@ -397,7 +397,7 @@
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
-      "description": "m7kni design system meter component.",
+      "description": "Inline magnitude bar for table cells that omits the track at zero and escalates at failAt.",
       "dependencies": [
         "@phosphor-icons/react"
       ],
@@ -434,7 +434,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "m7kni design system popover component.",
+      "description": "Floating anchored panel for secondary details, filters and quick forms.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -452,7 +452,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "m7kni design system radio-group component.",
+      "description": "Mutually exclusive choice group backed by Base UI radio primitives.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -470,7 +470,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "m7kni design system select component.",
+      "description": "Accessible custom dropdown select for options that need rich labels or grouping.",
       "dependencies": [
         "@base-ui/react",
         "@phosphor-icons/react"
@@ -489,7 +489,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "m7kni design system separator component.",
+      "description": "Hairline horizontal or vertical rule separating groups and layout sections.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -507,7 +507,7 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "m7kni design system sheet component.",
+      "description": "Slide-over side or bottom drawer for saved views, editors and secondary flows.",
       "dependencies": [
         "@base-ui/react",
         "@phosphor-icons/react"
@@ -527,7 +527,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "m7kni design system skeleton component.",
+      "description": "Muted placeholder block shown while list rows or record content load.",
       "dependencies": [],
       "registryDependencies": [
         "https://design.m7kni.io/r/utils.json"
@@ -543,7 +543,7 @@
       "name": "sonner",
       "type": "registry:ui",
       "title": "Sonner",
-      "description": "m7kni design system sonner component.",
+      "description": "Toast notification container with Phosphor status icons and Orbit surface tokens.",
       "dependencies": [
         "@phosphor-icons/react",
         "sonner"
@@ -580,7 +580,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "m7kni design system switch component.",
+      "description": "Binary toggle control for settings and preference rows.",
       "dependencies": [
         "@base-ui/react"
       ],
@@ -617,7 +617,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "m7kni design system table component.",
+      "description": "Dense, tabular-numeral data table with sticky header support and optional wrapping cells.",
       "dependencies": [],
       "registryDependencies": [
         "https://design.m7kni.io/r/utils.json"
@@ -633,7 +633,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "m7kni design system tabs component.",
+      "description": "Segmented and line-style tab switcher with keyboard navigation and panels.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority"
@@ -652,7 +652,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "m7kni design system textarea component.",
+      "description": "Multi-line text input with Orbit focus ring and validation styling.",
       "dependencies": [],
       "registryDependencies": [
         "https://design.m7kni.io/r/utils.json"
@@ -668,7 +668,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "m7kni design system tooltip component.",
+      "description": "Floating hover and focus hint for icon buttons and truncated metadata.",
       "dependencies": [
         "@base-ui/react"
       ],

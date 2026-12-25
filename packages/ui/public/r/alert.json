@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "alert",
   "title": "Alert",
-  "description": "m7kni design system alert component.",
+  "description": "Callout banner for status notices with default, ok, warn and destructive tones.",
   "dependencies": [
     "class-variance-authority"
   ],
