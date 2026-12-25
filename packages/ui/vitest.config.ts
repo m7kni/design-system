@@ -4,6 +4,18 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
+
+const emulateForcedColors: BrowserCommand<[forcedColors: "active" | "none" | null]> = async (
+  ctx,
+  forcedColors,
+) => {
+  if (ctx.provider.name === "playwright") {
+    await ctx.page.emulateMedia({ forcedColors });
+    return;
+  }
+  throw new Error(`provider ${ctx.provider.name} is not supported`);
+};
 
 // Component behaviour tests run in a real Chromium: overflow, focus, keyboard
 // and axe's scrollable-region rule all need real layout, which jsdom fakes.
@@ -41,6 +53,7 @@ export default defineConfig({
       provider: playwright(),
       instances: [{ browser: "chromium" }],
       viewport: { width: 1024, height: 768 },
+      commands: { emulateForcedColors },
     },
   },
 });
