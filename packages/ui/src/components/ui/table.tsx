@@ -18,6 +18,7 @@ function useHorizontalScroll(ref: React.RefObject<HTMLDivElement | null>) {
     const el = ref.current;
     const table = el?.firstElementChild;
     if (!el || !table) return;
+    let frame: number | null = null;
     const measure = () => {
       const max = el.scrollWidth - el.clientWidth;
       const scrolling = el.scrollLeft;
@@ -38,13 +39,20 @@ function useHorizontalScroll(ref: React.RefObject<HTMLDivElement | null>) {
           : next,
       );
     };
+    const schedule = () => {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        measure();
+      });
+    };
     measure();
-    el.addEventListener("scroll", measure, { passive: true });
-    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    el.addEventListener("scroll", schedule, { passive: true });
+    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(schedule);
     resize?.observe(el);
     resize?.observe(table);
     // Content can overflow a fixed-width table without resizing its box.
-    const content = new MutationObserver(measure);
+    const content = new MutationObserver(schedule);
     content.observe(table, {
       attributes: true,
       childList: true,
@@ -52,7 +60,8 @@ function useHorizontalScroll(ref: React.RefObject<HTMLDivElement | null>) {
       subtree: true,
     });
     return () => {
-      el.removeEventListener("scroll", measure);
+      if (frame !== null) cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", schedule);
       resize?.disconnect();
       content.disconnect();
     };

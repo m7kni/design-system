@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import {
@@ -209,6 +211,27 @@ describe("Table overflow and wrapping", () => {
       expect(el.hasAttribute("tabindex")).toBe(false);
     });
 
+    it(`shows right-to-left cues only for hidden horizontal content in ${theme}`, async () => {
+      setTheme(theme);
+      const host = await mount(
+        <div dir="rtl">
+          <WideTable width={320} />
+        </div>,
+      );
+      const el = container(host);
+      const max = el.scrollWidth - el.clientWidth;
+      expect(max).toBeGreaterThan(el.clientWidth);
+      expect(el.scrollLeft).toBe(0);
+      await expect
+        .poll(() => edgeCues(el), { message: "left cue at the RTL start" })
+        .toEqual([true, false]);
+
+      el.scrollLeft = -max / 2;
+      await expect.poll(() => edgeCues(el)).toEqual([true, true]);
+      el.scrollLeft = -max;
+      await expect.poll(() => edgeCues(el)).toEqual([false, true]);
+    });
+
     it.each(["merged cell", "prose cell"] as const)(`wraps a %s in ${theme}`, async (kind) => {
       setTheme(theme);
       const merged = kind === "merged cell";
@@ -250,6 +273,76 @@ describe("Table overflow and wrapping", () => {
       }
     });
   }
+
+  it("coalesces multiple scroll events and mutations within one frame into at most one measurement pass", async () => {
+    const subHost = document.createElement("div");
+    document.body.append(subHost);
+    const root = createRoot(subHost);
+    try {
+      flushSync(() =>
+        root.render(
+          <div style={{ width: 320 }}>
+            <Table style={{ tableLayout: "fixed" }}>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <span data-testid="content" style={{ display: "block", width: 640 }}>
+                      Details
+                    </span>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>,
+        ),
+      );
+      await settle();
+      const el = container(subHost);
+      const max = el.scrollWidth - el.clientWidth;
+      expect(max).toBeGreaterThan(0);
+
+      const nextFrame = () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+
+      const scrollWidthSpy = vi.spyOn(el, "scrollWidth", "get");
+
+      // Multiple scroll events within one frame run at most one measurement pass.
+      el.scrollLeft = max / 2;
+      for (let i = 0; i < 5; i++) {
+        el.dispatchEvent(new Event("scroll"));
+      }
+      await nextFrame();
+      expect(scrollWidthSpy).toHaveBeenCalledTimes(1);
+      await expect.poll(() => edgeCues(el)).toEqual([true, true]);
+
+      // Multiple MutationObserver deliveries within one frame run at most one measurement pass.
+      scrollWidthSpy.mockClear();
+      const row = must(subHost.querySelector("tbody tr"));
+      const content = must(subHost.querySelector<HTMLElement>('[data-testid="content"]'));
+      row.setAttribute("data-state", "selected");
+      await Promise.resolve();
+      row.setAttribute("aria-selected", "true");
+      await Promise.resolve();
+      content.style.width = "80px";
+      await Promise.resolve();
+      await nextFrame();
+      expect(scrollWidthSpy).toHaveBeenCalledTimes(1);
+      await expect.poll(() => edgeCues(el)).toEqual([false, false]);
+
+      // Unmounting cancels any pending measurement frame.
+      scrollWidthSpy.mockClear();
+      content.style.width = "640px";
+      await Promise.resolve();
+      root.unmount();
+      await nextFrame();
+      expect(scrollWidthSpy).toHaveBeenCalledTimes(0);
+    } finally {
+      root.unmount();
+      subHost.remove();
+    }
+  });
 });
 
 describe("Table row rules", () => {
