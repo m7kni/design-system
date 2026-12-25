@@ -18,14 +18,10 @@ if (theme) {
 
 const resetTimers = new WeakMap();
 
-for (const block of document.querySelectorAll(".code-block")) {
-  const button = block.querySelector(".copy-button");
-  const code = block.querySelector("pre > code");
-  if (!button || !code) continue;
-
+function attachCopyButton(button, getText, announcement = "Copied to clipboard.") {
   button.hidden = false;
   button.addEventListener("click", async () => {
-    const text = code.textContent ?? "";
+    const text = getText();
     try {
       if (!navigator.clipboard?.writeText) {
         throw new Error("Clipboard API unavailable");
@@ -34,7 +30,7 @@ for (const block of document.querySelectorAll(".code-block")) {
       button.textContent = "Copied";
       button.dataset.copied = "true";
       if (status) {
-        status.textContent = "Copied to clipboard.";
+        status.textContent = announcement;
       }
       const prev = resetTimers.get(button);
       if (prev) clearTimeout(prev);
@@ -45,8 +41,21 @@ for (const block of document.querySelectorAll(".code-block")) {
       resetTimers.set(button, timer);
     } catch {
       if (status) {
-        status.textContent = "Could not copy automatically. Select the code text to copy.";
+        status.textContent = "Could not copy automatically. Select the text to copy.";
       }
     }
   });
+}
+
+for (const block of document.querySelectorAll(".code-block")) {
+  const button = block.querySelector(".copy-button");
+  const code = block.querySelector("pre > code");
+  if (!button || !code) continue;
+  attachCopyButton(button, () => code.textContent ?? "");
+}
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const value = button.dataset.copy ?? "";
+  if (!value) continue;
+  attachCopyButton(button, () => value, `Copied ${value} to clipboard.`);
 }
