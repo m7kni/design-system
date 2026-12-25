@@ -13,6 +13,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { escapeHtml, extractDocSummary, renderMarkdown } from "./markdown.mjs";
+import { loadTokenReferenceData, renderTokenReferenceHtml } from "./tokens.mjs";
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -164,9 +165,7 @@ export function verifyDistLinks(dist) {
   }
 }
 
-export function buildSite(root = defaultRoot) {
-  const dist = join(root, "apps", "site", "dist");
-
+export function buildSite(root = defaultRoot, { dist = join(root, "apps", "site", "dist") } = {}) {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(join(dist, "r"), { recursive: true });
 
@@ -270,6 +269,47 @@ export function buildSite(root = defaultRoot) {
     ].join("\n");
   };
 
+  const sidebarGuideItems = [];
+  for (const doc of allDocs.filter((d) => d.group === "Guides")) {
+    sidebarGuideItems.push(doc);
+    if (doc.route === "/FOUNDATIONS/") {
+      sidebarGuideItems.push({ navTitle: "Tokens", route: "/tokens/" });
+    }
+  }
+  const sidebarPatternItems = allDocs.filter((d) => d.group === "Patterns");
+
+  const renderShellPage = ({
+    title,
+    currentRoute,
+    metaLinksHtml,
+    articleClass = "doc-prose",
+    contentHtml,
+  }) => {
+    const topNavLinks = [
+      { label: "Tokens", href: "/tokens/" },
+      { label: "Installation", href: "/docs/adoption/" },
+      { label: "Brand", href: "/brand/construction/" },
+    ]
+      .map((link) => {
+        const current = link.href === currentRoute ? ' aria-current="page"' : "";
+        return `<a href="${link.href}"${current}>${link.label}</a>`;
+      })
+      .join("\n      ");
+
+    const sidebarNav = [
+      renderNavGroup("Guides", sidebarGuideItems, currentRoute),
+      renderNavGroup("Patterns", sidebarPatternItems, currentRoute),
+    ].join("\n");
+
+    return docTemplate
+      .replace("<!-- TITLE -->", escapeHtml(title))
+      .replace("<!-- TOP_NAV_LINKS -->", topNavLinks)
+      .replace("<!-- SIDEBAR_NAV -->", sidebarNav)
+      .replace("<!-- META_LINKS -->", metaLinksHtml)
+      .replace("<!-- ARTICLE_CLASS -->", escapeHtml(articleClass))
+      .replace("<!-- CONTENT -->", contentHtml);
+  };
+
   for (const doc of allDocs) {
     const markdown = readFileSync(join(root, doc.src), "utf8");
     const { title, html } = renderMarkdown(markdown, {
@@ -277,40 +317,32 @@ export function buildSite(root = defaultRoot) {
       titleFallback: doc.navTitle,
     });
 
-    const topNavLinks = [
-      { label: "Installation", href: "/docs/adoption/" },
-      { label: "Brand", href: "/brand/construction/" },
-    ]
-      .map((link) => {
-        const current = link.href === doc.route ? ' aria-current="page"' : "";
-        return `<a href="${link.href}"${current}>${link.label}</a>`;
-      })
-      .join("\n      ");
-
-    const sidebarNav = [
-      renderNavGroup(
-        "Guides",
-        allDocs.filter((d) => d.group === "Guides"),
-        doc.route,
-      ),
-      renderNavGroup(
-        "Patterns",
-        allDocs.filter((d) => d.group === "Patterns"),
-        doc.route,
-      ),
-    ].join("\n");
-
-    const page = docTemplate
-      .replace("<!-- TITLE -->", escapeHtml(title))
-      .replace("<!-- TOP_NAV_LINKS -->", topNavLinks)
-      .replace("<!-- SIDEBAR_NAV -->", sidebarNav)
-      .replace("<!-- RAW_HREF -->", doc.rawHref)
-      .replace("<!-- CONTENT -->", html);
+    const page = renderShellPage({
+      title,
+      currentRoute: doc.route,
+      metaLinksHtml: `<a class="raw-link" href="${doc.rawHref}">View raw Markdown</a>`,
+      contentHtml: html,
+    });
 
     const outDir = join(dist, doc.route.replace(/^\/+|\/+$/g, ""));
     mkdirSync(outDir, { recursive: true });
     writeFileSync(join(outDir, "index.html"), page);
   }
+
+  // Visual semantic token reference generated directly from canonical token sources.
+  const tokenData = loadTokenReferenceData(root);
+  const tokensPage = renderShellPage({
+    title: "Token reference",
+    currentRoute: "/tokens/",
+    metaLinksHtml: [
+      '<a class="raw-link" href="/tokens.css">View raw tokens.css</a>',
+      '<a class="raw-link" href="/theme.css">View raw theme.css</a>',
+    ].join("\n      "),
+    articleClass: "doc-prose token-reference",
+    contentHtml: renderTokenReferenceHtml(tokenData),
+  });
+  mkdirSync(join(dist, "tokens"), { recursive: true });
+  writeFileSync(join(dist, "tokens", "index.html"), tokensPage);
 
   // Keep the catalogue usable without JavaScript and in sync with patterns + the registry.
   const patternLinks = patternDocs.map((doc) => {
