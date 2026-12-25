@@ -11,34 +11,15 @@ const isScale = (t) =>
   !t.filePath.includes("semantic") &&
   (isCurve(t) || isNumericish(t));
 
-/* ── colour maths: hex / oklch() → sRGB 0..1 (mirrors tools/contrast_check.py) ── */
+/* ── colour maths: hex → sRGB 0..1 (mirrors tools/contrast_check.py) ── */
 function srgbFromHex(v) {
   let h = v.replace("#", "");
   if (h.length === 3) h = [...h].map((c) => c + c).join("");
   if (!/^[0-9a-fA-F]{6}$/.test(h)) throw new Error(`unparseable hex colour ${v}`);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 }
-function srgbFromOklch(L, C, H) {
-  const h = (H * Math.PI) / 180;
-  const a = C * Math.cos(h),
-    b = C * Math.sin(h);
-  const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s_ = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const lin = [
-    +4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
-    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
-    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
-  ];
-  return lin.map((c) => {
-    c = Math.min(1, Math.max(0, c));
-    return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-  });
-}
 function toSrgb(v) {
   if (v.startsWith("#")) return srgbFromHex(v);
-  const m = /oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/.exec(v);
-  if (m) return srgbFromOklch(+m[1], +m[2], +m[3]);
   throw new Error(`unparseable colour ${v}`);
 }
 const f = (n) => n.toFixed(4).replace(/0+$/, "").replace(/\.$/, ".0");

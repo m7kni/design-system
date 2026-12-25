@@ -4,7 +4,6 @@ Require 4.5:1 even for larger text, and 3:1 for essential boundaries and symbols
 The faint foreground is for decoration and disabled controls only.
 """
 
-import math
 import pathlib
 import re
 import sys
@@ -29,29 +28,9 @@ def srgb_from_hex(v):
     return tuple(int(v[i : i + 2], 16) / 255 for i in (0, 2, 4))
 
 
-def srgb_from_oklch(L, C, H):
-    h = math.radians(H)
-    a, b = C * math.cos(h), C * math.sin(h)
-    l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
-    m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
-    s_ = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
-    r = +4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_
-    g = -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_
-    bb = -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_
-
-    def gam(c):
-        c = min(1.0, max(0.0, c))
-        return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
-
-    return tuple(gam(c) for c in (r, g, bb))
-
-
 def to_rgb(v):
     if v.startswith("#"):
         return srgb_from_hex(v)
-    m = re.match(r"oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)", v)
-    if m:
-        return srgb_from_oklch(*(float(x) for x in m.groups()))
     raise ValueError(f"unparseable colour: {v}")
 
 
