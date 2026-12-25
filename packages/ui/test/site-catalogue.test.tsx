@@ -284,7 +284,7 @@ describe("Orbit catalogue site accessibility", () => {
     }
   });
 
-  it("links Get started, Installation, and Brand to HTML guide routes", async () => {
+  it("links Get started, Tokens, Installation, and Brand to HTML guide routes", async () => {
     const { doc } = await mountSite(1280, "light");
     const action = must(doc.querySelector<HTMLAnchorElement>(".hero .action"), "Get started");
     const navLinks = [...doc.querySelectorAll<HTMLAnchorElement>("header nav a")];
@@ -292,6 +292,7 @@ describe("Orbit catalogue site accessibility", () => {
     expect(action.getAttribute("href")).toBe("/docs/adoption/");
     expect(navLinks.map((a) => a.getAttribute("href"))).toEqual([
       "#catalogue",
+      "/tokens/",
       "/docs/adoption/",
       "/brand/construction/",
     ]);
