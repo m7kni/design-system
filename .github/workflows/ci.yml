@@ -23,14 +23,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - uses: rknightion/.github/.github/actions/setup-just@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+      - uses: rknightion/.github/.github/actions/setup-just@257cc4ef4873e83d71b3f6b764a94ced14d95bc9 # v1.65.1
       - name: Install dependencies
         run: |
           cd packages/tokens && npm ci --no-fund --no-audit
           cd ../ui && npm ci --no-fund --no-audit
       - name: Install the test browser
         run: cd packages/ui && npx playwright install --with-deps chromium
-      - uses: rknightion/.github/.github/actions/setup-uv@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+      - uses: rknightion/.github/.github/actions/setup-uv@257cc4ef4873e83d71b3f6b764a94ced14d95bc9 # v1.65.1
       - name: Sync locked Python tooling
         run: uv sync --locked
       - name: Gate
