@@ -92,7 +92,7 @@ function DeviceListExample() {
             <TableCell>{r.dept}</TableCell>
             <TableCell className="text-ink-muted">{r.os}</TableCell>
             <TableCell className="text-right">
-              <Meter value={r.outdated} />
+              <Meter aria-label="Outdated packages" value={r.outdated} />
             </TableCell>
             <TableCell className="text-right text-ink-muted tabular-nums">{r.seen}</TableCell>
             <TableCell>
