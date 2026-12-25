@@ -1,85 +1,354 @@
 // Assembles apps/site/dist from the repo's canonical files. Run via `just site-build`.
 // llms.txt links are rewritten from repo layout to the hosted layout below.
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { escapeHtml, extractDocSummary, renderMarkdown } from "./markdown.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const dist = join(root, "apps", "site", "dist");
+const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-rmSync(dist, { recursive: true, force: true });
-mkdirSync(join(dist, "r"), { recursive: true });
-
-// Registry: every installable item plus the index.
-for (const f of readdirSync(join(root, "packages/ui/public/r"))) {
-  cpSync(join(root, "packages/ui/public/r", f), join(dist, "r", f));
-}
-cpSync(join(root, "packages/ui/registry.json"), join(dist, "r", "registry.json"));
-
-// Agent docs, tokens, theme, fonts.
-const copies = [
-  ["FOUNDATIONS.md", "FOUNDATIONS.md"],
-  ["DESIGN.md", "DESIGN.md"],
-  [".claude/skills/design-system/SKILL.md", "SKILL.md"],
-  ["docs/voice.md", "docs/voice.md"],
-  ["docs/adoption.md", "docs/adoption.md"],
-  ["packages/tokens/dist/tokens.css", "tokens.css"],
-  ["packages/ui/registry-src/theme.css", "theme.css"],
-  ["packages/ui/src/fonts.css", "fonts.css"],
-  ["packages/ui/src/fonts", "fonts"],
+const PATTERN_ORDER = [
+  "app-shell.md",
+  "list-page.md",
+  "detail-page.md",
+  "settings.md",
+  "confirm-destructive.md",
+  "states.md",
 ];
-for (const f of readdirSync(join(root, "docs/patterns"))) {
-  copies.push([`docs/patterns/${f}`, `docs/patterns/${f}`]);
+
+function sortedPatternFiles(root) {
+  const files = readdirSync(join(root, "docs/patterns")).filter((f) => f.endsWith(".md"));
+  return files.sort((a, b) => {
+    const ia = PATTERN_ORDER.indexOf(a);
+    const ib = PATTERN_ORDER.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
 }
-for (const f of readdirSync(join(root, "claude-design-seed/fonts"))) {
-  copies.push([`claude-design-seed/fonts/${f}`, `fonts/${f}`]);
+
+export function resolveDocHref(rawHref, hostedMdPath, renderedRoutes) {
+  if (!rawHref || rawHref.startsWith("#") || /^(?:mailto|tel|data):/i.test(rawHref)) {
+    return rawHref;
+  }
+
+  if (/^https?:\/\//i.test(rawHref)) {
+    const url = new URL(rawHref);
+    if (url.origin === "https://design.m7kni.io") {
+      const key = url.pathname.replace(/^\/+/, "");
+      const htmlRoute = renderedRoutes.get(key);
+      if (htmlRoute) {
+        return `${htmlRoute}${url.search}${url.hash}`;
+      }
+      return `/${key}${url.search}${url.hash}`;
+    }
+    return rawHref;
+  }
+
+  const resolved = new URL(rawHref, `https://design.m7kni.io/${hostedMdPath}`);
+  const key = decodeURIComponent(resolved.pathname).replace(/^\/+/, "");
+  const htmlRoute = renderedRoutes.get(key);
+  if (htmlRoute) {
+    return `${htmlRoute}${resolved.search}${resolved.hash}`;
+  }
+  return `/${key}${resolved.search}${resolved.hash}`;
 }
-// Brand marks: canonical SVGs + construction spec, served under /brand/.
-copies.push(["brand/construction.md", "brand/construction.md"]);
-for (const dir of readdirSync(join(root, "brand"), { withFileTypes: true })) {
-  if (!dir.isDirectory()) continue;
-  for (const f of readdirSync(join(root, "brand", dir.name))) {
-    copies.push([`brand/${dir.name}/${f}`, `brand/${dir.name}/${f}`]);
+
+function walkFiles(dir, prefix = "") {
+  const entries = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      entries.push(...walkFiles(join(dir, entry.name), rel));
+    } else {
+      entries.push(rel);
+    }
+  }
+  return entries;
+}
+
+function collectElementIds(html) {
+  const ids = new Set();
+  for (const match of html.matchAll(/\bid="([^"]+)"/g)) {
+    ids.add(match[1]);
+  }
+  return ids;
+}
+
+export function verifyDistLinks(dist) {
+  const allFiles = walkFiles(dist);
+  const htmlFiles = allFiles.filter((f) => f.endsWith(".html"));
+  const htmlCache = new Map();
+  const idCache = new Map();
+  const broken = [];
+
+  const readTargetHtml = (relFile) => {
+    if (!htmlCache.has(relFile)) {
+      const content = readFileSync(join(dist, relFile), "utf8");
+      htmlCache.set(relFile, content);
+      idCache.set(relFile, collectElementIds(content));
+    }
+    return idCache.get(relFile);
+  };
+
+  for (const relFile of htmlFiles) {
+    const html = readFileSync(join(dist, relFile), "utf8");
+    htmlCache.set(relFile, html);
+    idCache.set(relFile, collectElementIds(html));
+    const servedPath = relFile.endsWith("/index.html")
+      ? `/${relFile.slice(0, -"index.html".length)}`
+      : relFile === "index.html"
+        ? "/"
+        : `/${relFile}`;
+
+    for (const match of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
+      const target = match[1];
+      if (!target || /^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(target)) {
+        continue;
+      }
+
+      const url = new URL(target, `https://design.m7kni.io${servedPath}`);
+      if (url.origin !== "https://design.m7kni.io") continue;
+
+      const relTarget = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      let resolvedFile = null;
+      if (relTarget === "") {
+        if (existsSync(join(dist, "index.html"))) resolvedFile = "index.html";
+      } else {
+        const direct = join(dist, relTarget);
+        const dirIndex = join(dist, relTarget, "index.html");
+        if (existsSync(direct) && statSync(direct).isFile()) {
+          resolvedFile = relTarget;
+        } else if (existsSync(dirIndex) && statSync(dirIndex).isFile()) {
+          resolvedFile = `${relTarget.replace(/\/+$/, "")}/index.html`;
+        }
+      }
+
+      if (!resolvedFile) {
+        broken.push(`${relFile}: broken target "${target}" (missing ${url.pathname})`);
+        continue;
+      }
+
+      if (url.hash && resolvedFile.endsWith(".html")) {
+        const fragment = decodeURIComponent(url.hash.slice(1));
+        const targetIds = readTargetHtml(resolvedFile);
+        if (!targetIds.has(fragment)) {
+          broken.push(`${relFile}: missing anchor "#${fragment}" in ${resolvedFile}`);
+        }
+      }
+    }
+  }
+
+  const llms = readFileSync(join(dist, "llms.txt"), "utf8");
+  for (const match of llms.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+    const link = match[1];
+    if (/^https?:\/\//i.test(link)) continue;
+    const targetPath = join(dist, link.replace(/^\/+/, ""));
+    if (!existsSync(targetPath) || !statSync(targetPath).isFile()) {
+      broken.push(`llms.txt: missing target "${link}"`);
+    }
+  }
+
+  if (broken.length > 0) {
+    throw new Error(`Broken internal links in site dist:\n${broken.join("\n")}`);
   }
 }
-for (const [src, dest] of copies) {
-  mkdirSync(join(dist, dirname(dest)), { recursive: true });
-  cpSync(join(root, src), join(dist, dest), { recursive: true });
+
+export function buildSite(root = defaultRoot) {
+  const dist = join(root, "apps", "site", "dist");
+
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(join(dist, "r"), { recursive: true });
+
+  // Registry: every installable item plus the index.
+  for (const f of readdirSync(join(root, "packages/ui/public/r"))) {
+    cpSync(join(root, "packages/ui/public/r", f), join(dist, "r", f));
+  }
+  cpSync(join(root, "packages/ui/registry.json"), join(dist, "r", "registry.json"));
+
+  // Agent docs, tokens, theme, fonts.
+  const copies = [
+    ["FOUNDATIONS.md", "FOUNDATIONS.md"],
+    ["DESIGN.md", "DESIGN.md"],
+    [".claude/skills/design-system/SKILL.md", "SKILL.md"],
+    ["docs/voice.md", "docs/voice.md"],
+    ["docs/adoption.md", "docs/adoption.md"],
+    ["packages/tokens/dist/tokens.css", "tokens.css"],
+    ["packages/ui/registry-src/theme.css", "theme.css"],
+    ["packages/ui/src/fonts.css", "fonts.css"],
+    ["packages/ui/src/fonts", "fonts"],
+  ];
+
+  const patternFiles = sortedPatternFiles(root);
+  for (const f of patternFiles) {
+    copies.push([`docs/patterns/${f}`, `docs/patterns/${f}`]);
+  }
+  for (const f of readdirSync(join(root, "claude-design-seed/fonts"))) {
+    copies.push([`claude-design-seed/fonts/${f}`, `fonts/${f}`]);
+  }
+  // Brand marks: canonical SVGs + construction spec, served under /brand/.
+  copies.push(["brand/construction.md", "brand/construction.md"]);
+  for (const dir of readdirSync(join(root, "brand"), { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    for (const f of readdirSync(join(root, "brand", dir.name))) {
+      copies.push([`brand/${dir.name}/${f}`, `brand/${dir.name}/${f}`]);
+    }
+  }
+  for (const [src, dest] of copies) {
+    mkdirSync(join(dist, dirname(dest)), { recursive: true });
+    cpSync(join(root, src), join(dist, dest), { recursive: true });
+  }
+
+  // llms.txt: rewrite repo paths to hosted paths.
+  const rewrites = [
+    [".claude/skills/design-system/SKILL.md", "SKILL.md"],
+    ["packages/tokens/dist/tokens.css", "tokens.css"],
+    ["packages/ui/src/theme.css", "theme.css"],
+    ["packages/ui/src/fonts.css", "fonts.css"],
+    ["packages/ui/registry.json", "r/registry.json"],
+  ];
+  let llms = readFileSync(join(root, "llms.txt"), "utf8");
+  for (const [from, to] of rewrites) llms = llms.replaceAll(from, to);
+  writeFileSync(join(dist, "llms.txt"), llms);
+
+  // Documentation pages rendered from canonical Markdown.
+  const guideDocs = [
+    { src: "FOUNDATIONS.md", hostedMd: "FOUNDATIONS.md", navTitle: "Foundations" },
+    { src: "docs/adoption.md", hostedMd: "docs/adoption.md", navTitle: "Installation" },
+    { src: "docs/voice.md", hostedMd: "docs/voice.md", navTitle: "Voice" },
+    { src: "brand/construction.md", hostedMd: "brand/construction.md", navTitle: "Signal" },
+    { src: "DESIGN.md", hostedMd: "DESIGN.md", navTitle: "Design summary" },
+    { src: ".claude/skills/design-system/SKILL.md", hostedMd: "SKILL.md", navTitle: "Agent skill" },
+  ];
+
+  const patternDocs = patternFiles.map((file) => {
+    const src = `docs/patterns/${file}`;
+    const raw = readFileSync(join(root, src), "utf8");
+    const summary = extractDocSummary(raw);
+    return {
+      src,
+      hostedMd: `docs/patterns/${file}`,
+      navTitle: summary.title || file.replace(/\.md$/, ""),
+      description: summary.description,
+    };
+  });
+
+  const allDocs = [
+    ...guideDocs.map((d) => ({ ...d, group: "Guides" })),
+    ...patternDocs.map((d) => ({ ...d, group: "Patterns" })),
+  ].map((doc) => ({
+    ...doc,
+    route: `/${doc.hostedMd.replace(/\.md$/, "")}/`,
+    rawHref: `/${doc.hostedMd}`,
+  }));
+
+  const renderedRoutes = new Map(allDocs.map((doc) => [doc.hostedMd, doc.route]));
+  const docTemplate = readFileSync(join(root, "apps/site/doc.html"), "utf8");
+
+  const renderNavGroup = (heading, items, currentRoute) => {
+    const lis = items
+      .map((item) => {
+        const current = item.route === currentRoute ? ' aria-current="page"' : "";
+        return `<li><a href="${item.route}"${current}>${escapeHtml(item.navTitle)}</a></li>`;
+      })
+      .join("\n");
+    return [
+      `<div class="doc-nav-group">`,
+      `<h2 class="doc-nav-heading">${escapeHtml(heading)}</h2>`,
+      `<ul>\n${lis}\n</ul>`,
+      `</div>`,
+    ].join("\n");
+  };
+
+  for (const doc of allDocs) {
+    const markdown = readFileSync(join(root, doc.src), "utf8");
+    const { title, html } = renderMarkdown(markdown, {
+      resolveHref: (href) => resolveDocHref(href, doc.hostedMd, renderedRoutes),
+      titleFallback: doc.navTitle,
+    });
+
+    const topNavLinks = [
+      { label: "Installation", href: "/docs/adoption/" },
+      { label: "Brand", href: "/brand/construction/" },
+    ]
+      .map((link) => {
+        const current = link.href === doc.route ? ' aria-current="page"' : "";
+        return `<a href="${link.href}"${current}>${link.label}</a>`;
+      })
+      .join("\n      ");
+
+    const sidebarNav = [
+      renderNavGroup(
+        "Guides",
+        allDocs.filter((d) => d.group === "Guides"),
+        doc.route,
+      ),
+      renderNavGroup(
+        "Patterns",
+        allDocs.filter((d) => d.group === "Patterns"),
+        doc.route,
+      ),
+    ].join("\n");
+
+    const page = docTemplate
+      .replace("<!-- TITLE -->", escapeHtml(title))
+      .replace("<!-- TOP_NAV_LINKS -->", topNavLinks)
+      .replace("<!-- SIDEBAR_NAV -->", sidebarNav)
+      .replace("<!-- RAW_HREF -->", doc.rawHref)
+      .replace("<!-- CONTENT -->", html);
+
+    const outDir = join(dist, doc.route.replace(/^\/+|\/+$/g, ""));
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(join(outDir, "index.html"), page);
+  }
+
+  // Keep the catalogue usable without JavaScript and in sync with patterns + the registry.
+  const patternLinks = patternDocs.map((doc) => {
+    const route = renderedRoutes.get(doc.hostedMd);
+    return `<li data-group="Patterns"><a href="${route}">${escapeHtml(doc.navTitle)}</a>${escapeHtml(doc.description)}</li>`;
+  });
+
+  const registry = JSON.parse(readFileSync(join(dist, "r/registry.json"), "utf8"));
+  const registryLinks = registry.items.map(({ name, type, title, description }) => {
+    const group =
+      type === "registry:block" ? "Blocks" : type === "registry:ui" ? "Components" : "Assets";
+    return `<li data-group="${group}"><a href="/r/${encodeURIComponent(name)}.json">${escapeHtml(title)}</a> ${escapeHtml(description)}</li>`;
+  });
+
+  const template = readFileSync(join(root, "apps/site/index.html"), "utf8");
+  writeFileSync(
+    join(dist, "index.html"),
+    template
+      .replace("<!-- Pattern items -->", patternLinks.join("\n"))
+      .replace("<!-- Registry items -->", registryLinks.join("\n")),
+  );
+
+  for (const file of ["catalogue.css", "catalogue.js", "doc.css", "doc.js"]) {
+    cpSync(join(root, "apps/site", file), join(dist, file));
+  }
+  cpSync(join(root, "apps/site/404.html"), join(dist, "404.html"));
+  // robots.txt carries the estate's AI crawler policy. This site is a public
+  // registry and agent docs surface, so the posture is the same permissive one
+  // every other m7kni site ships: allow, plus a per-group Content-Signal.
+  cpSync(join(root, "apps/site/robots.txt"), join(dist, "robots.txt"));
+
+  verifyDistLinks(dist);
+
+  const count = readdirSync(dist, { recursive: true }).length;
+  console.log(`site: ${count} entries in dist/`);
+  return { dist, count, docs: allDocs };
 }
 
-// llms.txt: rewrite repo paths to hosted paths.
-const rewrites = [
-  [".claude/skills/design-system/SKILL.md", "SKILL.md"],
-  ["packages/tokens/dist/tokens.css", "tokens.css"],
-  ["packages/ui/src/theme.css", "theme.css"],
-  ["packages/ui/src/fonts.css", "fonts.css"],
-  ["packages/ui/registry.json", "r/registry.json"],
-];
-let llms = readFileSync(join(root, "llms.txt"), "utf8");
-for (const [from, to] of rewrites) llms = llms.replaceAll(from, to);
-writeFileSync(join(dist, "llms.txt"), llms);
-
-// Keep the catalogue usable without JavaScript and in sync with the registry.
-const registry = JSON.parse(readFileSync(join(dist, "r/registry.json"), "utf8"));
-const escapeHtml = (s) =>
-  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-const links = registry.items.map(({ name, type, title, description }) => {
-  const group =
-    type === "registry:block" ? "Blocks" : type === "registry:ui" ? "Components" : "Assets";
-  return `<li data-group="${group}"><a href="/r/${encodeURIComponent(name)}.json">${escapeHtml(title)}</a> ${escapeHtml(description)}</li>`;
-});
-const template = readFileSync(join(root, "apps/site/index.html"), "utf8");
-writeFileSync(
-  join(dist, "index.html"),
-  template.replace("<!-- Registry items -->", links.join("\n")),
-);
-for (const file of ["catalogue.css", "catalogue.js"])
-  cpSync(join(root, "apps/site", file), join(dist, file));
-cpSync(join(root, "apps/site/404.html"), join(dist, "404.html"));
-// robots.txt carries the estate's AI crawler policy. This site is a public
-// registry and agent docs surface, so the posture is the same permissive one
-// every other m7kni site ships: allow, plus a per-group Content-Signal.
-cpSync(join(root, "apps/site/robots.txt"), join(dist, "robots.txt"));
-
-const count = readdirSync(dist, { recursive: true }).length;
-console.log(`site: ${count} entries in dist/`);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  buildSite();
+}
