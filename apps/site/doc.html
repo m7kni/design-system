@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- TITLE --> - Orbit - m7kni design system</title>
+<link rel="icon" href="/brand/m7kni/mark.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/catalogue.css">
+<link rel="stylesheet" href="/doc.css">
+<script>
+  document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+</script>
+<script defer src="/doc.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><img width="36" height="36" alt="" src="/brand/m7kni/mark-dark.svg">m7kni</a>
+    <nav aria-label="Design system">
+      <a href="/#catalogue">Catalogue</a>
+      <!-- TOP_NAV_LINKS -->
+    </nav>
+    <button id="theme" hidden>Dark mode</button>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <aside class="doc-sidebar">
+    <nav aria-label="Documentation">
+      <!-- SIDEBAR_NAV -->
+    </nav>
+  </aside>
+  <main id="main-content" tabindex="-1">
+    <div class="doc-meta">
+      <a class="raw-link" href="<!-- RAW_HREF -->">View raw Markdown</a>
+    </div>
+    <article class="doc-prose">
+      <!-- CONTENT -->
+    </article>
+    <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+</div>
+</body>
+</html>
