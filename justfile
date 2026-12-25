@@ -83,6 +83,11 @@ token-check $mode:
 test-ui:
     cd packages/ui && npx vitest run
 
+# Verify static site Markdown rendering and link rewriting
+[group('check')]
+test-site:
+    node --test apps/site/*.test.mjs
+
 # Regenerate registry.json + public/r and fail if they drift from source
 [group('check')]
 registry:
@@ -137,4 +142,4 @@ gen: build
     uv run --locked python tools/gen_design_md.py
 
 # The pre-commit gate: the language toolchain plus a headless Chromium for the UI browser tests
-check: fmt-check lint typecheck knip test test-ui registry-check site-build pkg-build
+check: fmt-check lint typecheck knip test test-ui test-site registry-check site-build pkg-build

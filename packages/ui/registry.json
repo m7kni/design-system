@@ -398,9 +398,12 @@
       "type": "registry:ui",
       "title": "Meter",
       "description": "m7kni design system meter component.",
-      "dependencies": [],
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
       "registryDependencies": [
-        "https://design.m7kni.io/r/utils.json"
+        "https://design.m7kni.io/r/utils.json",
+        "https://design.m7kni.io/r/status-word.json"
       ],
       "files": [
         {

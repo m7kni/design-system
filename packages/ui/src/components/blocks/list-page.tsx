@@ -466,7 +466,8 @@ export function ListPage({
                         <TableCell className="text-right">
                           {row.outdated !== undefined && (
                             <Meter
-                              className="w-20 align-middle"
+                              aria-label="Outdated packages"
+                              className="min-w-20 align-middle"
                               value={row.outdated}
                               max={row.outdatedMax}
                               failAt={
