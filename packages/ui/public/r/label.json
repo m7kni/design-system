@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "label",
   "title": "Label",
-  "description": "m7kni design system label component.",
+  "description": "Accessible form control label paired with inputs, switches and selectors.",
   "dependencies": [],
   "registryDependencies": [
     "https://design.m7kni.io/r/utils.json"

@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "skeleton",
   "title": "Skeleton",
-  "description": "m7kni design system skeleton component.",
+  "description": "Muted placeholder block shown while list rows or record content load.",
   "dependencies": [],
   "registryDependencies": [
     "https://design.m7kni.io/r/utils.json"

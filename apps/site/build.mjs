@@ -12,6 +12,14 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  assertRegistryDescriptions,
+  isCataloguedItem,
+  itemRoute,
+  loadStorybookIndex,
+  renderItemPageHtml,
+  storiesForRegistryItem,
+} from "./items.mjs";
 import { escapeHtml, extractDocSummary, renderMarkdown } from "./markdown.mjs";
 import { loadTokenReferenceData, renderTokenReferenceHtml } from "./tokens.mjs";
 
@@ -88,7 +96,7 @@ function collectElementIds(html) {
 
 export function verifyDistLinks(dist) {
   const allFiles = walkFiles(dist);
-  const htmlFiles = allFiles.filter((f) => f.endsWith(".html"));
+  const htmlFiles = allFiles.filter((f) => f.endsWith(".html") && !f.startsWith("storybook/"));
   const htmlCache = new Map();
   const idCache = new Map();
   const broken = [];
@@ -165,7 +173,14 @@ export function verifyDistLinks(dist) {
   }
 }
 
-export function buildSite(root = defaultRoot, { dist = join(root, "apps", "site", "dist") } = {}) {
+export function buildSite(
+  root = defaultRoot,
+  {
+    dist = join(root, "apps", "site", "dist"),
+    storybookDir = join(root, "packages", "ui", "storybook-static"),
+    requirePreviews = false,
+  } = {},
+) {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(join(dist, "r"), { recursive: true });
 
@@ -284,6 +299,7 @@ export function buildSite(root = defaultRoot, { dist = join(root, "apps", "site"
     metaLinksHtml,
     articleClass = "doc-prose",
     contentHtml,
+    sidebarNav,
   }) => {
     const topNavLinks = [
       { label: "Tokens", href: "/tokens/" },
@@ -296,15 +312,17 @@ export function buildSite(root = defaultRoot, { dist = join(root, "apps", "site"
       })
       .join("\n      ");
 
-    const sidebarNav = [
-      renderNavGroup("Guides", sidebarGuideItems, currentRoute),
-      renderNavGroup("Patterns", sidebarPatternItems, currentRoute),
-    ].join("\n");
+    const resolvedSidebarNav =
+      sidebarNav ??
+      [
+        renderNavGroup("Guides", sidebarGuideItems, currentRoute),
+        renderNavGroup("Patterns", sidebarPatternItems, currentRoute),
+      ].join("\n");
 
     return docTemplate
       .replace("<!-- TITLE -->", escapeHtml(title))
       .replace("<!-- TOP_NAV_LINKS -->", topNavLinks)
-      .replace("<!-- SIDEBAR_NAV -->", sidebarNav)
+      .replace("<!-- SIDEBAR_NAV -->", resolvedSidebarNav)
       .replace("<!-- META_LINKS -->", metaLinksHtml)
       .replace("<!-- ARTICLE_CLASS -->", escapeHtml(articleClass))
       .replace("<!-- CONTENT -->", contentHtml);
@@ -351,10 +369,84 @@ export function buildSite(root = defaultRoot, { dist = join(root, "apps", "site"
   });
 
   const registry = JSON.parse(readFileSync(join(dist, "r/registry.json"), "utf8"));
+  assertRegistryDescriptions(registry.items);
+
+  const storybookIndex = loadStorybookIndex(storybookDir);
+  if (requirePreviews && !storybookIndex.available) {
+    throw new Error(
+      `Storybook build not found at ${storybookDir}; run \`just storybook\` before \`just site-build\`.`,
+    );
+  }
+  if (storybookIndex.available) {
+    cpSync(storybookDir, join(dist, "storybook"), { recursive: true });
+  }
+
+  const itemByName = new Map(registry.items.map((item) => [item.name, item]));
+  const cataloguedItems = registry.items.filter(isCataloguedItem);
+  const blockNavItems = cataloguedItems
+    .filter((item) => item.type === "registry:block")
+    .map((item) => ({ navTitle: item.title, route: itemRoute(item.name) }));
+  const componentNavItems = cataloguedItems
+    .filter((item) => item.type === "registry:ui")
+    .map((item) => ({ navTitle: item.title, route: itemRoute(item.name) }));
+  const referenceNavItems = [
+    { navTitle: "Catalogue", route: "/#catalogue" },
+    { navTitle: "Token reference", route: "/tokens/" },
+    { navTitle: "Installation", route: "/docs/adoption/" },
+  ];
+
+  for (const item of cataloguedItems) {
+    const route = itemRoute(item.name);
+    const itemDetail = JSON.parse(readFileSync(join(dist, "r", `${item.name}.json`), "utf8"));
+    const { stories, primaryStory } = storiesForRegistryItem(item, storybookIndex);
+    if (requirePreviews && !primaryStory) {
+      throw new Error(`Missing Storybook story for registry item "${item.name}".`);
+    }
+
+    const metaLinks = [
+      `<a class="raw-link" href="/r/${encodeURIComponent(item.name)}.json">View raw JSON</a>`,
+    ];
+    if (storybookIndex.available && primaryStory) {
+      metaLinks.push(
+        `<a class="raw-link item-storybook-link" href="/storybook/?path=/story/${encodeURIComponent(primaryStory.id)}">Open in Storybook</a>`,
+      );
+    }
+
+    const sidebarNav = [
+      renderNavGroup("Blocks", blockNavItems, route),
+      renderNavGroup("Components", componentNavItems, route),
+      renderNavGroup("Reference", referenceNavItems, route),
+    ].join("\n");
+
+    const page = renderShellPage({
+      title: item.title,
+      currentRoute: route,
+      metaLinksHtml: metaLinks.join("\n      "),
+      articleClass: "doc-prose item-detail",
+      sidebarNav,
+      contentHtml: renderItemPageHtml({
+        item,
+        itemDetail,
+        itemByName,
+        stories,
+        primaryStory,
+        storybookAvailable: storybookIndex.available,
+      }),
+    });
+
+    const outDir = join(dist, "items", item.name);
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(join(outDir, "index.html"), page);
+  }
+
   const registryLinks = registry.items.map(({ name, type, title, description }) => {
     const group =
       type === "registry:block" ? "Blocks" : type === "registry:ui" ? "Components" : "Assets";
-    return `<li data-group="${group}"><a href="/r/${encodeURIComponent(name)}.json">${escapeHtml(title)}</a> ${escapeHtml(description)}</li>`;
+    const href =
+      type === "registry:block" || type === "registry:ui"
+        ? itemRoute(name)
+        : `/r/${encodeURIComponent(name)}.json`;
+    return `<li data-group="${group}"><a href="${href}">${escapeHtml(title)}</a> ${escapeHtml(description)}</li>`;
   });
 
   const template = readFileSync(join(root, "apps/site/index.html"), "utf8");
@@ -378,9 +470,11 @@ export function buildSite(root = defaultRoot, { dist = join(root, "apps", "site"
 
   const count = readdirSync(dist, { recursive: true }).length;
   console.log(`site: ${count} entries in dist/`);
-  return { dist, count, docs: allDocs };
+  return { dist, count, docs: allDocs, items: cataloguedItems };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  buildSite();
+  const requirePreviews =
+    process.argv.includes("--require-previews") || process.env.SITE_REQUIRE_PREVIEWS === "1";
+  buildSite(defaultRoot, { requirePreviews });
 }

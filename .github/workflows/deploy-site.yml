@@ -39,14 +39,26 @@ jobs:
         with:
           node-version: "26"
           cache: npm
-          cache-dependency-path: apps/site/package-lock.json
+          cache-dependency-path: |
+            apps/site/package-lock.json
+            packages/ui/package-lock.json
 
       - name: Install the Worker toolchain
         run: npm ci
         working-directory: apps/site
 
+      - name: Install the UI toolchain for Storybook
+        run: npm ci --no-fund --no-audit
+        working-directory: packages/ui
+
+      - name: Build Storybook previews
+        env:
+          STORYBOOK_DISABLE_TELEMETRY: "1"
+        run: npx storybook build --quiet
+        working-directory: packages/ui
+
       - name: Assemble the site
-        run: node apps/site/build.mjs
+        run: node apps/site/build.mjs --require-previews
 
       # A dry run reads the whole config; a bad assets directory or route fails
       # here instead of at deploy time.
@@ -82,8 +94,18 @@ jobs:
         run: npm ci
         working-directory: apps/site
 
+      - name: Install the UI toolchain for Storybook
+        run: npm ci --no-fund --no-audit
+        working-directory: packages/ui
+
+      - name: Build Storybook previews
+        env:
+          STORYBOOK_DISABLE_TELEMETRY: "1"
+        run: npx storybook build --quiet
+        working-directory: packages/ui
+
       - name: Assemble the site
-        run: node apps/site/build.mjs
+        run: node apps/site/build.mjs --require-previews
 
       # The deploy credential is read for this run and is not stored in GitHub. The role admits only this
       # repository's main branch on a GitHub-hosted runner.

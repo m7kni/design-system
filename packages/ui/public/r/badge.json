@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "badge",
   "title": "Badge",
-  "description": "m7kni design system badge component.",
+  "description": "Compact inline tag for counts, categories and short metadata labels.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"

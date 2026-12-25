@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "table",
   "title": "Table",
-  "description": "m7kni design system table component.",
+  "description": "Dense, tabular-numeral data table with sticky header support and optional wrapping cells.",
   "dependencies": [],
   "registryDependencies": [
     "https://design.m7kni.io/r/utils.json"

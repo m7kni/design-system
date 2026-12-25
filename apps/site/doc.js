@@ -1,6 +1,41 @@
 const theme = document.querySelector("#theme");
 const root = document.documentElement;
 const status = document.querySelector("#copy-status");
+const previewFrame = document.querySelector(".item-preview-frame");
+const storybookLinks = Array.from(document.querySelectorAll(".item-storybook-link"));
+const storyTabs = Array.from(document.querySelectorAll("[data-story-select]"));
+
+function syncPreview(storyId, themeValue) {
+  if (!previewFrame) return;
+  const nextId = storyId || previewFrame.dataset.storyId;
+  if (!nextId) return;
+  previewFrame.dataset.storyId = nextId;
+  const url = new URL(
+    previewFrame.getAttribute("src") || "/storybook/iframe.html",
+    "https://design.m7kni.io",
+  );
+  const nextGlobals = `theme:${themeValue}`;
+  if (
+    url.searchParams.get("id") !== nextId ||
+    url.searchParams.get("viewMode") !== "story" ||
+    url.searchParams.get("globals") !== nextGlobals
+  ) {
+    url.searchParams.set("id", nextId);
+    url.searchParams.set("viewMode", "story");
+    url.searchParams.set("globals", nextGlobals);
+    previewFrame.setAttribute("src", `${url.pathname}${url.search}`);
+  }
+  for (const link of storybookLinks) {
+    link.setAttribute("href", `/storybook/?path=/story/${encodeURIComponent(nextId)}`);
+  }
+  for (const tab of storyTabs) {
+    if (tab.dataset.storySelect === nextId) {
+      tab.setAttribute("aria-current", "true");
+    } else {
+      tab.removeAttribute("aria-current");
+    }
+  }
+}
 
 function setTheme(value) {
   root.dataset.theme = value;
@@ -8,12 +43,20 @@ function setTheme(value) {
   if (theme) {
     theme.textContent = value === "dark" ? "Light mode" : "Dark mode";
   }
+  syncPreview(null, value || "light");
 }
 
 if (theme) {
   setTheme(root.dataset.theme);
   theme.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
   theme.hidden = false;
+}
+
+for (const tab of storyTabs) {
+  tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    syncPreview(tab.dataset.storySelect, root.dataset.theme || "light");
+  });
 }
 
 const resetTimers = new WeakMap();

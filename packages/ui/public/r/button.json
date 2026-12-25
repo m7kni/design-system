@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "button",
   "title": "Button",
-  "description": "m7kni design system button component.",
+  "description": "Action trigger with Marigold primary fill, secondary variants and focus-preserving busy state.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority"
