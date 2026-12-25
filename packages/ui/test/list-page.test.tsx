@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import * as React from "react";
+import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { BulkActionBar } from "@/components/blocks/app-shell";
@@ -111,6 +112,34 @@ describe("StatStrip", () => {
   });
 });
 
+function ControlledSelectionHarness({
+  rows: harnessRows,
+  matchesSegment,
+}: {
+  rows: ListRow[];
+  matchesSegment: (row: ListRow, segment: string) => boolean;
+}) {
+  const [selected, setSelected] = React.useState<Set<string>>(() => new Set(["b"]));
+  return (
+    <ListPage
+      stats={[]}
+      rows={harnessRows}
+      factColumns={factColumns}
+      matchesSegment={matchesSegment}
+      selected={selected}
+      onSelectedChange={setSelected}
+      plan={{
+        heading: "If you run brew upgrade now",
+        lines: {
+          a: { text: "14:24, 24 packages", applies: true },
+          b: { text: "Left out, disk 96% full", applies: false },
+          c: { text: "14:25, 4 packages", applies: true },
+        },
+      }}
+    />
+  );
+}
+
 describe("ListPage", () => {
   it("keeps selection outside the current search when checking or clearing visible rows", async () => {
     const host = await mount(<ListPage stats={[]} rows={rows} />);
@@ -220,6 +249,104 @@ describe("ListPage", () => {
       expect(results.passes.map((r) => r.id)).toContain("color-contrast");
     });
   }
+
+  it("skips matchesSegment and unaffected row work when toggling selection", async () => {
+    let unaffectedRowReads = 0;
+    const rowA = must(rows[0], "row a");
+    const rowB = must(rows[1], "row b");
+    const rowC = must(rows[2], "row c");
+    const probeRows: ListRow[] = [
+      rowA,
+      {
+        ...rowB,
+        get owner() {
+          unaffectedRowReads++;
+          return rowB.owner;
+        },
+        get facts() {
+          unaffectedRowReads++;
+          return rowB.facts;
+        },
+      },
+      rowC,
+    ];
+    const matchesSegment = vi.fn(
+      (row: ListRow, segment: string) =>
+        segment !== "Issues" || row.status === "warn" || row.status === "fail",
+    );
+
+    const host = await mount(
+      <ControlledSelectionHarness rows={probeRows} matchesSegment={matchesSegment} />,
+    );
+    const issuesTab = must(
+      [...host.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+        (tab) => tab.textContent === "Issues",
+      ),
+      "Issues tab",
+    );
+    const search = must(host.querySelector<HTMLInputElement>('[data-slot="input"]'));
+    await userEvent.click(issuesTab);
+    await userEvent.fill(search, "mac-");
+
+    matchesSegment.mockClear();
+    unaffectedRowReads = 0;
+
+    const firstCheckbox = must(rowOf(host, "0161").querySelector<HTMLElement>('[role="checkbox"]'));
+    await userEvent.click(firstCheckbox);
+
+    expect(firstCheckbox.getAttribute("aria-checked")).toBe("true");
+    expect(rowOf(host, "0161").querySelector('[data-slot="plan-cell"]')?.textContent).toContain(
+      "14:24, 24 packages",
+    );
+    expect(matchesSegment).not.toHaveBeenCalled();
+    expect(unaffectedRowReads).toBe(0);
+  });
+
+  it("keeps the same table element when switching between non-empty segments", async () => {
+    const host = await mount(<ListPage stats={[]} rows={rows} />);
+    const table = must(host.querySelector("table"), "initial table");
+    const tabs = [...host.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const allTab = must(
+      tabs.find((tab) => tab.textContent === "All"),
+      "All tab",
+    );
+    const issuesTab = must(
+      tabs.find((tab) => tab.textContent === "Issues"),
+      "Issues tab",
+    );
+
+    await userEvent.click(issuesTab);
+    expect(host.querySelector("tbody")?.textContent).not.toContain("0137");
+    expect(host.querySelector("tbody")?.textContent).toContain("0161");
+    expect(host.querySelector("table")).toBe(table);
+    expect(document.activeElement).toBe(issuesTab);
+
+    const panel = must(host.querySelector('[role="tabpanel"]'), "active tabpanel");
+    expect(issuesTab.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.getAttribute("aria-labelledby")).toBe(issuesTab.id);
+
+    await userEvent.click(allTab);
+    expect(host.querySelector("tbody")?.textContent).toContain("0137");
+    expect(host.querySelector("table")).toBe(table);
+
+    const results = await runAxe(host);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("restores search focus when clearing filters from an empty segment match", async () => {
+    const host = await mount(<ListPage stats={[]} rows={rows} />);
+    const search = must(host.querySelector<HTMLInputElement>('[data-slot="input"]'));
+    await userEvent.fill(search, "no-such-host");
+    const clear = must(
+      [...host.querySelectorAll("button")].find((button) =>
+        button.textContent?.includes("Clear filters"),
+      ),
+      "Clear filters button",
+    );
+    await userEvent.click(clear);
+    expect(document.activeElement).toBe(search);
+    expect(host.querySelector("tbody")?.textContent).toContain("0137");
+  });
 });
 
 describe("BulkActionBar", () => {
