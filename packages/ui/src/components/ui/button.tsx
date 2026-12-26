@@ -16,7 +16,7 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-selected aria-expanded:bg-selected",
         ghost: "text-foreground hover:bg-hover aria-expanded:bg-selected",
         destructive:
-          "border-action-destructive-edge bg-action-destructive text-on-action-destructive hover:underline hover:underline-offset-4",
+          "border-[color:var(--nav-button-border,var(--color-border-action-destructive))] bg-action-destructive text-on-action-destructive hover:underline hover:underline-offset-4",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

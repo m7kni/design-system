@@ -47,7 +47,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-base text-popover-foreground shadow-[0_12px_32px_color-mix(in_oklab,var(--color-bg-inverse)_28%,transparent)] ring-1 ring-strong outline-hidden sm:max-w-md transition-transform duration-(--duration-base) ease-(--ease-glide) data-starting-style:-translate-y-[calc(50%-0.5rem)] data-ending-style:-translate-y-[calc(50%-0.5rem)] motion-reduce:transition-none",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-base text-popover-foreground shadow-[0_12px_32px_color-mix(in_oklab,var(--color-bg-inverse)_28%,transparent)] ring-1 ring-popover-foreground outline-hidden sm:max-w-md dark:ring-strong transition-transform duration-(--duration-base) ease-(--ease-glide) data-starting-style:-translate-y-[calc(50%-0.5rem)] data-ending-style:-translate-y-[calc(50%-0.5rem)] motion-reduce:transition-none",
           className,
         )}
         {...props}
