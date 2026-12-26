@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { escapeHtml } from "./markdown.mjs";
+import { escapeHtml, renderCodeBlock } from "./markdown.mjs";
 
 export const GENERIC_DESCRIPTION_RE = /^m7kni design system .+ (component|block)\.$/i;
 
@@ -103,18 +103,6 @@ export function resolveRegistryDependency(depUrl, itemByName) {
   };
 }
 
-function renderCodeBlock(label, code) {
-  return [
-    '<div class="code-block">',
-    '<div class="code-header">',
-    `<span class="code-lang">${escapeHtml(label)}</span>`,
-    '<button type="button" class="copy-button" hidden>Copy</button>',
-    "</div>",
-    `<pre><code>${escapeHtml(code)}</code></pre>`,
-    "</div>",
-  ].join("\n");
-}
-
 export function renderItemPageHtml({
   item,
   itemDetail,
@@ -196,7 +184,13 @@ export function renderItemPageHtml({
   const sourceHtml =
     files.length > 0
       ? files
-          .map((file) => renderCodeBlock(file.target || file.path, file.content ?? ""))
+          .map((file) => {
+            const fileLabel = file.target || file.path;
+            return renderCodeBlock(file.content ?? "", {
+              label: fileLabel,
+              ariaLabel: `${fileLabel} source code`,
+            });
+          })
           .join("\n")
       : "<p>No source files listed.</p>";
 
@@ -211,7 +205,7 @@ export function renderItemPageHtml({
     '<section aria-labelledby="install">',
     '<h2 id="install">Install</h2>',
     `<p>Add this ${kindNoun} to a shadcn Base UI project with its full registry URL. Install <a href="/r/theme.json">the Orbit theme</a> first if you have not configured it yet, or read <a href="/docs/adoption/">the installation guide</a>.</p>`,
-    renderCodeBlock("sh", installCommand),
+    renderCodeBlock(installCommand, "sh"),
     "</section>",
     '<section aria-labelledby="dependencies">',
     '<h2 id="dependencies">Dependencies</h2>',

@@ -288,3 +288,133 @@ test("doc.js syncs Storybook preview iframe theme and switches stories", () => {
   themeBtn.click();
   assert.match(previewFrame.getAttribute("src"), /globals=theme%3Alight/);
 });
+
+test("item pages render keyboard-focusable, labelled code blocks", () => {
+  const scratchDist = join(tmpdir(), `site-items-code-focus-${process.pid}`);
+  rmSync(scratchDist, { recursive: true, force: true });
+
+  try {
+    const { dist, items } = buildSite(repoRoot, { dist: scratchDist });
+    assert.ok(items.length >= 36);
+
+    for (const item of items) {
+      const pageHtml = readFileSync(join(dist, "items", item.name, "index.html"), "utf8");
+      const preMatches = [...pageHtml.matchAll(/<pre\b([^>]*)><code([^>]*)>/g)];
+      assert.ok(preMatches.length >= 2, `expected install and source code blocks on ${item.name}`);
+
+      for (const [, preAttrs, codeAttrs] of preMatches) {
+        assert.match(preAttrs, /\btabindex="0"/, `missing tabindex="0" on ${item.name}`);
+        const labelMatch = preAttrs.match(/\baria-label="([^"]*)"/);
+        assert.ok(
+          labelMatch && labelMatch[1].trim().length > 0,
+          `missing non-empty aria-label on ${item.name}`,
+        );
+        // Source file path labels must not emit invalid language-path/to/file.tsx classes
+        assert.doesNotMatch(
+          codeAttrs,
+          /\bclass="language-[^"]*[/\\]/,
+          `unexpected path language class on ${item.name}`,
+        );
+      }
+    }
+  } finally {
+    rmSync(scratchDist, { recursive: true, force: true });
+  }
+});
+
+test("doc.css gives active story tabs >= 3:1 contrast with a non-colour cue and unclipped code focus", () => {
+  const docCss = readFileSync(join(repoRoot, "apps/site/doc.css"), "utf8").replaceAll(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const tokensCss = readFileSync(join(repoRoot, "packages/tokens/dist/tokens.css"), "utf8");
+
+  function parseThemeVars(blockSelector) {
+    const escaped = blockSelector.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = tokensCss.match(new RegExp(`${escaped}\\s*\\{([\\s\\S]*?)\\}`));
+    assert.ok(match, `missing token block ${blockSelector}`);
+    const vars = new Map();
+    for (const [, name, value] of match[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+      vars.set(name, value.trim());
+    }
+    return vars;
+  }
+
+  function parseRuleDecls(css, selector) {
+    const escaped = selector.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const match = css.match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`));
+    if (!match) return null;
+    const decls = new Map();
+    for (const [, prop, value] of match[1].matchAll(/([a-z-]+)\s*:\s*([^;]+);/gi)) {
+      decls.set(prop.toLowerCase(), value.trim());
+    }
+    return decls;
+  }
+
+  function resolveColor(value, vars) {
+    const varMatch = value?.match(/^var\((--[a-z0-9-]+)\)$/i);
+    return varMatch ? vars.get(varMatch[1]) : value;
+  }
+
+  function hexLuminance(hex) {
+    const clean = hex.replace("#", "");
+    const [r, g, b] = [0, 2, 4].map((offset) => {
+      const channel = Number.parseInt(clean.slice(offset, offset + 2), 16) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function contrastRatio(hexA, hexB) {
+    const l1 = hexLuminance(hexA);
+    const l2 = hexLuminance(hexB);
+    const [bright, dark] = l1 >= l2 ? [l1, l2] : [l2, l1];
+    return (bright + 0.05) / (dark + 0.05);
+  }
+
+  // Code block pre focus ring must be inset so .code-block overflow: hidden does not clip it
+  const codePreFocus = parseRuleDecls(docCss, ".code-block pre:focus-visible");
+  assert.ok(codePreFocus, "missing .code-block pre:focus-visible rule");
+  const outlineOffset = Number.parseFloat(codePreFocus.get("outline-offset") ?? "");
+  assert.ok(outlineOffset < 0, `expected negative outline-offset, got ${outlineOffset}`);
+
+  // Active story tab must have a non-colour ::before indicator and >= 3:1 state contrast
+  const inactiveTab = parseRuleDecls(docCss, ".doc-prose .item-story-tab");
+  const activeTab = parseRuleDecls(docCss, '.doc-prose .item-story-tab[aria-current="true"]');
+  const activeCue = parseRuleDecls(
+    docCss,
+    '.doc-prose .item-story-tab[aria-current="true"]::before',
+  );
+  assert.ok(inactiveTab, "missing .doc-prose .item-story-tab rule");
+  assert.ok(activeTab, 'missing .doc-prose .item-story-tab[aria-current="true"] rule');
+  assert.ok(
+    activeCue && activeCue.get("content") !== undefined,
+    "missing ::before non-colour indicator on active story tab",
+  );
+
+  const lightVars = parseThemeVars(":root");
+  const darkVars = parseThemeVars('[data-theme="dark"]');
+
+  for (const [themeName, vars] of [
+    ["light", lightVars],
+    ["dark", darkVars],
+  ]) {
+    const inactiveBg = resolveColor(inactiveTab.get("background"), vars);
+    const activeBg = resolveColor(activeTab.get("background"), vars);
+    const activeFg = resolveColor(activeTab.get("color"), vars);
+    assert.match(inactiveBg ?? "", /^#[0-9a-f]{6}$/i);
+    assert.match(activeBg ?? "", /^#[0-9a-f]{6}$/i);
+    assert.match(activeFg ?? "", /^#[0-9a-f]{6}$/i);
+
+    const stateContrast = contrastRatio(activeBg, inactiveBg);
+    assert.ok(
+      stateContrast >= 3,
+      `${themeName} active vs inactive tab contrast ${stateContrast.toFixed(2)}:1 < 3:1`,
+    );
+    const textContrast = contrastRatio(activeFg, activeBg);
+    assert.ok(
+      textContrast >= 4.5,
+      `${themeName} active tab text contrast ${textContrast.toFixed(2)}:1 < 4.5:1`,
+    );
+  }
+});

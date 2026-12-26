@@ -10,7 +10,13 @@
 <link rel="stylesheet" href="/catalogue.css">
 <link rel="stylesheet" href="/doc.css">
 <script>
-  document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = (() => {
+    try {
+      const saved = localStorage.getItem("m7kni-theme");
+      if (saved === "light" || saved === "dark") return saved;
+    } catch {}
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  })();
 </script>
 <script defer src="/doc.js"></script>
 </head>
