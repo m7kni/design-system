@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/m7kni/design-system/compare/ui-v3.2.0...ui-v3.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep component text and control boundaries visible in both themes ([#31](https://github.com/m7kni/design-system/issues/31)) ([cd86493](https://github.com/m7kni/design-system/commit/cd864930bd316eaeec81a136272fea93f09b437d))
+
 ## [3.2.0](https://github.com/m7kni/design-system/compare/ui-v3.1.1...ui-v3.2.0) (2026-12-25)
 
 
