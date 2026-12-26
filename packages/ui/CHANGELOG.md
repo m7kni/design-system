@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/m7kni/design-system/compare/ui-v3.2.1...ui-v3.2.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ui:** add forced-colors focus outlines/state borders and visible FactStrip copy feedback ([#41](https://github.com/m7kni/design-system/issues/41)) ([45ca663](https://github.com/m7kni/design-system/commit/45ca6638c456d080b647d101aaa3c0427d3c7982))
+
 ## [3.2.1](https://github.com/m7kni/design-system/compare/ui-v3.2.0...ui-v3.2.1) (2026-12-26)
 
 
