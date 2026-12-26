@@ -43,6 +43,9 @@ jobs:
             apps/site/package-lock.json
             packages/ui/package-lock.json
 
+      - name: Set up just
+        uses: rknightion/.github/.github/actions/setup-just@97bf28985eafdc3d0eeddeff9c639e27c7a04ecf # v1.67.2
+
       - name: Install the Worker toolchain
         run: npm ci
         working-directory: apps/site
@@ -51,20 +54,10 @@ jobs:
         run: npm ci --no-fund --no-audit
         working-directory: packages/ui
 
-      - name: Build Storybook previews
-        env:
-          STORYBOOK_DISABLE_TELEMETRY: "1"
-        run: npx storybook build --quiet
-        working-directory: packages/ui
-
-      - name: Assemble the site
-        run: node apps/site/build.mjs --require-previews
-
       # A dry run reads the whole config; a bad assets directory or route fails
       # here instead of at deploy time.
-      - name: Check the Worker configuration
-        run: npm run check
-        working-directory: apps/site
+      - name: Verify Storybook previews, site assembly, and Worker config
+        run: just site-verify
 
   # The only job that may request an OIDC token. The ref check is not redundant
   # with the event check: workflow_dispatch can be aimed at any branch or tag.
@@ -90,6 +83,9 @@ jobs:
           node-version: "26"
           package-manager-cache: false
 
+      - name: Set up just
+        uses: rknightion/.github/.github/actions/setup-just@97bf28985eafdc3d0eeddeff9c639e27c7a04ecf # v1.67.2
+
       - name: Install the Worker toolchain
         run: npm ci
         working-directory: apps/site
@@ -98,14 +94,8 @@ jobs:
         run: npm ci --no-fund --no-audit
         working-directory: packages/ui
 
-      - name: Build Storybook previews
-        env:
-          STORYBOOK_DISABLE_TELEMETRY: "1"
-        run: npx storybook build --quiet
-        working-directory: packages/ui
-
-      - name: Assemble the site
-        run: node apps/site/build.mjs --require-previews
+      - name: Build Storybook previews and assemble the site
+        run: just storybook site-build-strict
 
       # The deploy credential is read for this run and is not stored in GitHub. The role admits only this
       # repository's main branch on a GitHub-hosted runner.
