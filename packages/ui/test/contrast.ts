@@ -42,11 +42,14 @@ export function contrastOn(color: string, background: string): number {
   return contrast(painted(color, `rgb(${under.join(",")})`), under);
 }
 
-/** Read the solid 1px spread from the painted shadow stack, not a class or token. */
-export function ringColour(style: CSSStyleDeclaration): string {
+/** Read a solid spread from the painted shadow stack, not a class or token. */
+export function ringColour(style: CSSStyleDeclaration, spread = 1, inset = false): string {
   const colour = style.boxShadow.match(
-    /(?:rgba?|oklab|oklch|color)\([^()]+\)(?= 0px 0px 0px 1px(?:,|$))/,
+    new RegExp(
+      `(?:rgba?|oklab|oklch|color)\\([^()]+\\)(?= 0px 0px 0px ${spread}px${inset ? " inset" : ""}(?:,|$))`,
+    ),
   )?.[0];
-  if (!colour) throw new Error(`no solid 1px ring in ${style.boxShadow}`);
+  if (!colour)
+    throw new Error(`no solid ${spread}px ${inset ? "inset " : ""}ring in ${style.boxShadow}`);
   return colour;
 }
