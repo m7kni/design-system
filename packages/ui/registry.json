@@ -62,7 +62,9 @@
       "type": "registry:block",
       "title": "Fact Strip",
       "description": "Record facts with aligned values and notes.",
-      "dependencies": [],
+      "dependencies": [
+        "@phosphor-icons/react"
+      ],
       "registryDependencies": [
         "https://design.m7kni.io/r/utils.json"
       ],

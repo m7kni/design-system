@@ -4,6 +4,33 @@ import { commands, userEvent } from "vitest/browser";
 
 import { FactStrip } from "@/components/blocks/fact-strip";
 import { ListPage, type ListRow } from "@/components/blocks/list-page";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupInput, InputGroupTextarea } from "@/components/ui/input-group";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -13,6 +40,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TableGroupRow } from "@/components/ui/table-group-row";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
 import { contrastOn } from "./contrast";
 import { mount, must, runAxe, setTheme, settle } from "./harness";
@@ -50,14 +79,23 @@ async function tabTo(target: Element, maxTabs = 10) {
   throw new Error(`did not reach ${target.tagName} via Tab within ${maxTabs} presses`);
 }
 
-function expectForcedFocusOutline(element: Element, label: string) {
-  expect(document.activeElement, `${label} is focused`).toBe(element);
-  expect(element.matches(":focus-visible"), `${label} matches :focus-visible`).toBe(true);
+function expectRestingNoOutline(element: Element, label: string) {
+  const style = getComputedStyle(element);
+  expect(style.outlineStyle, `${label} resting outlineStyle`).toBe("none");
+}
+
+function expectVisibleForcedOutline(element: Element, label: string) {
   const style = getComputedStyle(element);
   expect(style.outlineStyle, `${label} outlineStyle`).toBe("solid");
   expect(Number.parseFloat(style.outlineWidth), `${label} outlineWidth`).toBeGreaterThanOrEqual(2);
   expect(style.outlineColor, `${label} outlineColor`).not.toBe("rgba(0, 0, 0, 0)");
   expect(style.outlineColor, `${label} outlineColor`).not.toBe("transparent");
+}
+
+function expectForcedFocusOutline(element: Element, label: string) {
+  expect(document.activeElement, `${label} is focused`).toBe(element);
+  expect(element.matches(":focus-visible"), `${label} matches :focus-visible`).toBe(true);
+  expectVisibleForcedOutline(element, label);
 }
 
 function expectContrastFocusOutline(element: Element, surface: string, label: string) {
@@ -162,6 +200,87 @@ describe("FactStrip copy status", () => {
       Reflect.deleteProperty(navigator, "clipboard");
     }
   });
+
+  for (const theme of ["light", "dark"] as const) {
+    it(`shows visible copy success and failure feedback on FactStrip (${theme})`, async () => {
+      setTheme(theme);
+      let shouldFail = false;
+      const writeText = vi.fn().mockImplementation(async () => {
+        if (shouldFail) throw new Error("clipboard denied");
+      });
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText },
+      });
+
+      try {
+        const host = await mount(
+          <FactStrip
+            facts={[
+              { label: "Serial", value: "SERIAL-TEST-01" },
+              { label: "Owner", value: "S. Patel" },
+            ]}
+          />,
+        );
+        const status = must(host.querySelector('[role="status"]'), "FactStrip live status region");
+        const firstFact = must(
+          host.querySelector('[data-slot="fact-strip"] > div'),
+          "first FactStrip item",
+        );
+        const firstButton = must(firstFact.querySelector("button"), "Serial copy button");
+        const secondFact = must(
+          host.querySelectorAll('[data-slot="fact-strip"] > div')[1],
+          "second FactStrip item",
+        );
+        expect(host.querySelector('[data-slot="fact-copy-feedback"]')).toBeNull();
+
+        await userEvent.click(firstButton);
+        await expect
+          .poll(() => firstFact.querySelector('[data-slot="fact-copy-feedback"]')?.textContent)
+          .toContain("Copied");
+        const okFeedback = must(
+          firstFact.querySelector('[data-slot="fact-copy-feedback"]'),
+          "visible success feedback",
+        );
+        expect(okFeedback.getAttribute("data-status")).toBe("ok");
+        expect(okFeedback.checkVisibility({ checkOpacity: true })).toBe(true);
+        expect(secondFact.querySelector('[data-slot="fact-copy-feedback"]')).toBeNull();
+        expect(
+          contrastOn(
+            getComputedStyle(okFeedback).color,
+            getComputedStyle(firstFact).backgroundColor,
+          ),
+          `FactStrip success feedback contrast (${theme})`,
+        ).toBeGreaterThanOrEqual(4.5);
+        await expect.poll(() => status.textContent).toContain("Copied Serial");
+
+        shouldFail = true;
+        await userEvent.click(firstButton);
+        await expect
+          .poll(() => firstFact.querySelector('[data-slot="fact-copy-feedback"]')?.textContent)
+          .toContain("Copy failed");
+        const failFeedback = must(
+          firstFact.querySelector('[data-slot="fact-copy-feedback"]'),
+          "visible failure feedback",
+        );
+        expect(failFeedback.getAttribute("data-status")).toBe("fail");
+        expect(failFeedback.checkVisibility({ checkOpacity: true })).toBe(true);
+        expect(
+          contrastOn(
+            getComputedStyle(failFeedback).color,
+            getComputedStyle(firstFact).backgroundColor,
+          ),
+          `FactStrip failure feedback contrast (${theme})`,
+        ).toBeGreaterThanOrEqual(4.5);
+        await expect.poll(() => status.textContent).toContain("Could not copy Serial");
+
+        const results = await runAxe(host);
+        expect(results.violations).toEqual([]);
+      } finally {
+        Reflect.deleteProperty(navigator, "clipboard");
+      }
+    });
+  }
 });
 
 describe("ListPage result summary live region", () => {
@@ -351,4 +470,260 @@ describe("forced-colours and contrast focus outlines", () => {
       );
     });
   }
+
+  it("keeps resting outlines off and shows forced-colours focus outlines across UI primitives", async () => {
+    await commands.emulateForcedColors("active");
+    try {
+      const host = await mount(
+        <div className="grid gap-4 p-4">
+          <button type="button">Before</button>
+          <Button variant="outline">Action</Button>
+          <Input aria-label="Device name" />
+          <Textarea aria-label="Notes" />
+          <NativeSelect aria-label="Platform">
+            <NativeSelectOption value="macos">macOS</NativeSelectOption>
+          </NativeSelect>
+          <Checkbox aria-label="Include offline" />
+          <Switch aria-label="Auto refresh" />
+          <RadioGroup aria-label="Mode" defaultValue="manual">
+            <RadioGroupItem aria-label="Manual" value="manual" />
+          </RadioGroup>
+          <InputGroup>
+            <InputGroupInput aria-label="Search hosts" />
+          </InputGroup>
+          <InputGroup>
+            <InputGroupTextarea aria-label="Filter expression" />
+          </InputGroup>
+          <Select defaultValue="daily">
+            <SelectTrigger aria-label="Schedule">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="daily">Daily</SelectItem>
+              <SelectItem value="weekly">Weekly</SelectItem>
+            </SelectContent>
+          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline">Menu</Button>} />
+            <DropdownMenuContent>
+              <DropdownMenuItem>Inspect</DropdownMenuItem>
+              <DropdownMenuCheckboxItem checked>Show retired</DropdownMenuCheckboxItem>
+              <DropdownMenuRadioGroup value="name">
+                <DropdownMenuRadioItem value="name">Sort by name</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem>Export</DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Command label="Commands">
+            <CommandInput placeholder="Filter commands" />
+            <CommandList>
+              <CommandItem>Restart</CommandItem>
+              <CommandItem>Retire</CommandItem>
+            </CommandList>
+          </Command>
+          <Tabs defaultValue="summary">
+            <TabsList>
+              <TabsTrigger value="summary">Summary</TabsTrigger>
+              <TabsTrigger value="history">History</TabsTrigger>
+            </TabsList>
+            <TabsContent value="summary">Summary panel</TabsContent>
+            <TabsContent value="history">History panel</TabsContent>
+          </Tabs>
+        </div>,
+      );
+      await settle();
+
+      const before = must(host.querySelector("button"), "before button");
+      const button = byText(host, "Action");
+      const input = must(host.querySelector('[data-slot="input"]'), "Input");
+      const textarea = must(host.querySelector('[data-slot="textarea"]'), "Textarea");
+      const nativeSelect = must(host.querySelector('[data-slot="native-select"]'), "NativeSelect");
+      const checkbox = must(host.querySelector('[data-slot="checkbox"]'), "Checkbox");
+      const toggle = must(host.querySelector('[data-slot="switch"]'), "Switch");
+      const radio = must(host.querySelector('[data-slot="radio-group-item"]'), "RadioGroupItem");
+      const groups = [...host.querySelectorAll('[data-slot="input-group"]')];
+      const groupInput = must(
+        groups[0]?.querySelector('[data-slot="input-group-control"]'),
+        "InputGroupInput",
+      );
+      const groupTextarea = must(
+        groups[1]?.querySelector('[data-slot="input-group-control"]'),
+        "InputGroupTextarea",
+      );
+      const selectTrigger = must(
+        host.querySelector('[data-slot="select-trigger"]'),
+        "SelectTrigger",
+      );
+      const menuTrigger = must(
+        host.querySelector('[data-slot="dropdown-menu-trigger"]'),
+        "DropdownMenuTrigger",
+      );
+      const commandInput = must(host.querySelector('[data-slot="command-input"]'), "CommandInput");
+      const commandGroup = must(
+        commandInput.closest('[data-slot="input-group"]'),
+        "CommandInput group",
+      );
+      const commandItems = [...host.querySelectorAll('[data-slot="command-item"]')];
+      const tabs = [...host.querySelectorAll('[data-slot="tabs-trigger"]')];
+
+      for (const [el, label] of [
+        [button, "Button"],
+        [input, "Input"],
+        [textarea, "Textarea"],
+        [nativeSelect, "NativeSelect"],
+        [checkbox, "Checkbox"],
+        [toggle, "Switch"],
+        [radio, "RadioGroupItem"],
+        [must(groups[0]), "InputGroup (input)"],
+        [groupInput, "InputGroupInput"],
+        [must(groups[1]), "InputGroup (textarea)"],
+        [groupTextarea, "InputGroupTextarea"],
+        [selectTrigger, "SelectTrigger"],
+        [menuTrigger, "DropdownMenuTrigger"],
+        [commandGroup, "CommandInput group"],
+        [commandInput, "CommandInput"],
+        [must(commandItems[1]), "unselected CommandItem"],
+        [must(tabs[0]), "active TabsTrigger"],
+        [must(tabs[1]), "inactive TabsTrigger"],
+      ] as const) {
+        expectRestingNoOutline(el, label);
+      }
+
+      before.focus();
+      for (const [el, label] of [
+        [button, "Button"],
+        [input, "Input"],
+        [textarea, "Textarea"],
+        [nativeSelect, "NativeSelect"],
+        [checkbox, "Checkbox"],
+        [toggle, "Switch"],
+        [radio, "RadioGroupItem"],
+      ] as const) {
+        await tabTo(el);
+        expectForcedFocusOutline(el, label);
+      }
+
+      await tabTo(groupInput);
+      expect(document.activeElement).toBe(groupInput);
+      expect(groupInput.matches(":focus-visible")).toBe(true);
+      expectRestingNoOutline(groupInput, "focused InputGroupInput");
+      expectVisibleForcedOutline(must(groups[0]), "InputGroup (input) on focus");
+
+      await tabTo(groupTextarea);
+      expect(document.activeElement).toBe(groupTextarea);
+      expect(groupTextarea.matches(":focus-visible")).toBe(true);
+      expectRestingNoOutline(groupTextarea, "focused InputGroupTextarea");
+      expectVisibleForcedOutline(must(groups[1]), "InputGroup (textarea) on focus");
+
+      await tabTo(selectTrigger);
+      expectForcedFocusOutline(selectTrigger, "SelectTrigger");
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .poll(() => document.querySelectorAll('[data-slot="select-item"]').length)
+        .toBe(2);
+      const selectItems = [...document.querySelectorAll('[data-slot="select-item"]')];
+      expectRestingNoOutline(must(selectItems[1]), "unfocused SelectItem");
+      await userEvent.keyboard("{ArrowDown}");
+      await expect
+        .poll(() => document.activeElement?.getAttribute("data-slot"))
+        .toBe("select-item");
+      expectForcedFocusOutline(must(document.activeElement), "focused SelectItem");
+      await userEvent.keyboard("{Escape}");
+
+      await tabTo(menuTrigger);
+      expectForcedFocusOutline(menuTrigger, "DropdownMenuTrigger");
+      await userEvent.keyboard("{Enter}");
+      await expect
+        .poll(() => document.querySelector('[data-slot="dropdown-menu-content"]'))
+        .not.toBeNull();
+      const menuItems = [
+        must(document.querySelector('[data-slot="dropdown-menu-item"]'), "DropdownMenuItem"),
+        must(
+          document.querySelector('[data-slot="dropdown-menu-checkbox-item"]'),
+          "DropdownMenuCheckboxItem",
+        ),
+        must(
+          document.querySelector('[data-slot="dropdown-menu-radio-item"]'),
+          "DropdownMenuRadioItem",
+        ),
+        must(
+          document.querySelector('[data-slot="dropdown-menu-sub-trigger"]'),
+          "DropdownMenuSubTrigger",
+        ),
+      ];
+      expectRestingNoOutline(must(menuItems[1]), "unfocused DropdownMenuCheckboxItem");
+      for (const [index, item] of menuItems.entries()) {
+        if (index > 0) await userEvent.keyboard("{ArrowDown}");
+        await expect.poll(() => document.activeElement).toBe(item);
+        expectForcedFocusOutline(item, item.getAttribute("data-slot") ?? "menu item");
+      }
+      await userEvent.keyboard("{Escape}");
+
+      await tabTo(commandInput);
+      expect(document.activeElement).toBe(commandInput);
+      expect(commandInput.matches(":focus-visible")).toBe(true);
+      expectRestingNoOutline(commandInput, "focused CommandInput");
+      expectVisibleForcedOutline(commandGroup, "CommandInput group on focus");
+      expect(must(commandItems[0]).getAttribute("data-selected")).toBe("true");
+      expectVisibleForcedOutline(must(commandItems[0]), "selected CommandItem");
+      expectRestingNoOutline(must(commandItems[1]), "unselected CommandItem");
+
+      await tabTo(must(tabs[0]));
+      expectForcedFocusOutline(must(tabs[0]), "active TabsTrigger");
+      expect(Number(getComputedStyle(must(tabs[0])).fontWeight)).toBeGreaterThanOrEqual(700);
+      expect(Number(getComputedStyle(must(tabs[1])).fontWeight)).toBeLessThan(700);
+    } finally {
+      await commands.emulateForcedColors(null);
+    }
+  });
+
+  it("renders visible forced-colours borders on RadioGroup dot and Switch thumb", async () => {
+    await commands.emulateForcedColors("active");
+    try {
+      const host = await mount(
+        <div className="grid gap-4 p-4">
+          <RadioGroup aria-label="Mode" defaultValue="checked">
+            <RadioGroupItem aria-label="Checked" value="checked" />
+            <RadioGroupItem aria-label="Unchecked" value="unchecked" />
+          </RadioGroup>
+          <Switch aria-label="Off switch" />
+          <Switch aria-label="On switch" defaultChecked />
+        </div>,
+      );
+      await settle();
+
+      const dot = must(
+        host.querySelector('[data-slot="radio-group-indicator"] span'),
+        "checked RadioGroup dot",
+      );
+      const dotStyle = getComputedStyle(dot);
+      expect(
+        Number.parseFloat(dotStyle.borderTopWidth),
+        "RadioGroup dot borderWidth",
+      ).toBeGreaterThan(0);
+      expect(dotStyle.borderTopStyle, "RadioGroup dot borderStyle").not.toBe("none");
+      expect(dotStyle.borderTopColor, "RadioGroup dot borderColor").not.toBe("transparent");
+
+      const thumbs = [...host.querySelectorAll('[data-slot="switch-thumb"]')];
+      expect(thumbs).toHaveLength(2);
+      for (const [index, thumb] of thumbs.entries()) {
+        const thumbStyle = getComputedStyle(thumb);
+        expect(
+          Number.parseFloat(thumbStyle.borderTopWidth),
+          `Switch thumb ${index} borderWidth`,
+        ).toBeGreaterThan(0);
+        expect(thumbStyle.borderTopStyle, `Switch thumb ${index} borderStyle`).not.toBe("none");
+        expect(thumbStyle.borderTopColor, `Switch thumb ${index} borderColor`).not.toBe(
+          "transparent",
+        );
+      }
+    } finally {
+      await commands.emulateForcedColors(null);
+    }
+  });
 });
