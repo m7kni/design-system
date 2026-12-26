@@ -197,10 +197,21 @@ export function renderInline(text, resolveHref = (href) => href) {
   return out;
 }
 
-function renderCodeBlock(code, lang) {
-  const cleanLang = lang.trim();
-  const label = cleanLang || "code";
-  const ariaLabel = cleanLang ? `${cleanLang} code snippet` : "Code snippet";
+export function renderCodeBlock(code, langOrOptions = "") {
+  const options =
+    typeof langOrOptions === "object" && langOrOptions !== null
+      ? langOrOptions
+      : { lang: langOrOptions };
+  const cleanLang = (options.lang ?? "").trim();
+  const customLabel = (options.label ?? "").trim();
+  const label = customLabel || cleanLang || "code";
+  const ariaLabel =
+    (options.ariaLabel ?? "").trim() ||
+    (cleanLang
+      ? `${cleanLang} code snippet`
+      : customLabel
+        ? `${label} code snippet`
+        : "Code snippet");
   const langClass = cleanLang ? ` class="language-${escapeHtml(cleanLang)}"` : "";
   return [
     `<div class="code-block">`,
