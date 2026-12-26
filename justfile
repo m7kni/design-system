@@ -9,6 +9,7 @@ setup:
     uv sync --locked
     cd packages/tokens && npm install --no-fund --no-audit
     cd packages/ui && npm install --no-fund --no-audit
+    cd apps/site && npm install --no-fund --no-audit
     cd packages/ui && npx playwright install chromium
 
 # Install locked dependencies and prepare the headless browser and static preview.
@@ -119,7 +120,7 @@ storybook-dev:
 # Build the Storybook static site
 [group('build')]
 storybook:
-    cd packages/ui && npx storybook build --quiet
+    cd packages/ui && STORYBOOK_DISABLE_TELEMETRY=1 npx storybook build --quiet
 
 # Compile DTCG sources to dist/tokens.css
 [group('build')]
@@ -130,6 +131,20 @@ build:
 [group('build')]
 site-build:
     node apps/site/build.mjs
+
+# Assemble the design.m7kni.io static site, requiring Storybook previews for every item
+[group('build')]
+site-build-strict:
+    node apps/site/build.mjs --require-previews
+
+# Dry-run the Cloudflare Worker deployment without credentials
+[group('check')]
+site-check:
+    cd apps/site && npm run check
+
+# Build Storybook previews, assemble the strict site, and dry-run the Worker config
+[group('check')]
+site-verify: storybook site-build-strict site-check
 
 # Build the publishable @m7kni/ui package (tsc emit + alias/extension rewrite)
 [group('build')]

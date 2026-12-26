@@ -26,8 +26,9 @@ jobs:
       - uses: rknightion/.github/.github/actions/setup-just@97bf28985eafdc3d0eeddeff9c639e27c7a04ecf # v1.67.2
       - name: Install dependencies
         run: |
-          cd packages/tokens && npm ci --no-fund --no-audit
-          cd ../ui && npm ci --no-fund --no-audit
+          npm ci --prefix packages/tokens --no-fund --no-audit
+          npm ci --prefix packages/ui --no-fund --no-audit
+          npm ci --prefix apps/site --no-fund --no-audit
       - name: Install the test browser
         run: cd packages/ui && npx playwright install --with-deps chromium
       - uses: rknightion/.github/.github/actions/setup-uv@97bf28985eafdc3d0eeddeff9c639e27c7a04ecf # v1.67.2
@@ -35,8 +36,8 @@ jobs:
         run: uv sync --locked
       - name: Gate
         run: just check
-      - name: Storybook builds
-        run: just storybook
+      - name: Verify site build and Worker config
+        run: just site-verify
 
   ci-success:
     name: ci-success
