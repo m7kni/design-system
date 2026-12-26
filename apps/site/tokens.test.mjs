@@ -131,15 +131,7 @@ test("AC2: changing canonical semantic tokens updates the generated /tokens/ pag
 
   try {
     // Link unchanged directories/files, and copy packages/tokens/src + apps/site shell
-    for (const item of [
-      "FOUNDATIONS.md",
-      "DESIGN.md",
-      ".claude",
-      "docs",
-      "claude-design-seed",
-      "brand",
-      "llms.txt",
-    ]) {
+    for (const item of ["FOUNDATIONS.md", "DESIGN.md", ".claude", "docs", "brand", "llms.txt"]) {
       symlinkSync(join(repoRoot, item), join(scratch, item));
     }
 

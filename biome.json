@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -18,9 +18,7 @@
       "!!packages/ui/public/r",
       "!!packages/ui/registry.json",
       "!!packages/ui/registry-src",
-      "!!renders",
-      "!!claude-design-seed",
-      "!!.design-sync/overrides"
+      "!!renders"
     ]
   },
   "css": {

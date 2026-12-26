@@ -207,8 +207,8 @@ export function buildSite(
   for (const f of patternFiles) {
     copies.push([`docs/patterns/${f}`, `docs/patterns/${f}`]);
   }
-  for (const f of readdirSync(join(root, "claude-design-seed/fonts"))) {
-    copies.push([`claude-design-seed/fonts/${f}`, `fonts/${f}`]);
+  for (const f of readdirSync(join(root, "apps/site/fonts"))) {
+    copies.push([`apps/site/fonts/${f}`, `fonts/${f}`]);
   }
   // Brand marks: canonical SVGs + construction spec, served under /brand/.
   copies.push(["brand/construction.md", "brand/construction.md"]);
