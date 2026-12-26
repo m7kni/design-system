@@ -37,7 +37,7 @@ function NativeSelect({
         data-slot="native-select"
         data-size={size}
         className={cn(
-          "w-full min-w-0 appearance-none rounded-md border border-input bg-background py-1 pr-8 pl-3 text-base text-foreground transition-colors outline-hidden scheme-light focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=default]:h-9 data-[size=sm]:h-7 dark:scheme-dark",
+          "w-full min-w-0 appearance-none rounded-md border border-input bg-background py-1 pr-8 pl-3 text-base text-foreground transition-colors outline-none scheme-light focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-ring disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive data-[size=default]:h-9 data-[size=sm]:h-7 dark:scheme-dark",
           selectClassName,
         )}
         {...props}
