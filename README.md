@@ -84,5 +84,5 @@ contexts. The [agent skill](.claude/skills/design-system/SKILL.md) describes the
 
 ## Design references
 
-Use the built Storybook for Orbit. Older preview cards and the previous Claude Design project
-describe v2 until a separate sync from Claude Code.
+Use the [published Orbit catalogue](https://design.m7kni.io/) for foundations, tokens and patterns.
+Use [Storybook](https://design.m7kni.io/storybook/) to try components in both themes.

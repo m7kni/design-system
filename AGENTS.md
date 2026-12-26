@@ -84,10 +84,6 @@ opens or updates its release PR; a non-conventional message silently never relea
   dispatch that workflow on `main`. It skips versions already on npm.
   npm ties the trust to the repository's permanent id at the first publish. A repository recreated under
   the same name fails with `ENEEDAUTH` until a maintainer adds the trusted publisher again on npmjs.com.
-- The Claude Design project "m7kni Design System v2" (`a03561c4-ff48-4ee7-8eb6-2f2a21c7ee72`) is synced
-  with `/design-sync` from the Storybook in `packages/ui` (config, notes and owned previews in
-  `.design-sync/`), plus the hand-authored extras listed in `.design-sync/NOTES.md`. Re-sync after system
-  changes so Claude Design matches `main`.
 
 ## Traps
 
