@@ -188,13 +188,14 @@ function inlineHashes(files, tag) {
 }
 
 // Writes Cloudflare's `_headers` file. Inline scripts are allowed by the hash of
-// their built text, so editing one needs no change here.
+// their built text, so editing one needs no change here. The
+// cloudflareinsights.com script is Cloudflare Web Analytics, which the edge adds.
 function writeHeaders(dist, root) {
   const templates = ["index.html", "doc.html", "404.html"].map((f) => join(root, "apps/site", f));
   const policy = (scriptHashes, styleSources) =>
     [
       "default-src 'self'",
-      `script-src 'self' ${scriptHashes}`,
+      `script-src 'self' https://static.cloudflareinsights.com ${scriptHashes}`,
       `style-src 'self' ${styleSources}`,
       "img-src 'self' data:",
       "object-src 'none'",
