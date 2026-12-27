@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 
 import { FactStrip } from "@/components/blocks/fact-strip";
-import { ListPage, type ListRow } from "@/components/blocks/list-page";
+import { ListPage, type ListRow, StatStrip } from "@/components/blocks/list-page";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -121,6 +121,33 @@ function SummaryHarness() {
         Update summary
       </button>
       <ListPage stats={[]} rows={listRows} quietRows resultSummary={summary} />
+    </div>
+  );
+}
+
+function CauseStatHarness() {
+  const [pressed, setPressed] = React.useState(false);
+  return (
+    <div className="grid gap-4 p-4">
+      <button type="button">Before</button>
+      <StatStrip
+        stats={[
+          {
+            status: "fail",
+            cause: "FileVault off",
+            summary: "1 device",
+            pressed,
+            onPressedChange: setPressed,
+          },
+          {
+            status: "warn",
+            cause: "Disk nearly full",
+            summary: "2 devices",
+            pressed: true,
+            onPressedChange: () => {},
+          },
+        ]}
+      />
     </div>
   );
 }
@@ -725,5 +752,97 @@ describe("forced-colours and contrast focus outlines", () => {
     } finally {
       await commands.emulateForcedColors(null);
     }
+  });
+
+  it("renders a visible forced-colours pressed border on CauseStat without jitter or focus overlap", async () => {
+    await commands.emulateForcedColors("active");
+    let host: HTMLElement;
+    try {
+      host = await mount(<CauseStatHarness />);
+      await settle();
+
+      const before = must(host.querySelector("button"), "before button");
+      const toggle = must(
+        host.querySelector<HTMLButtonElement>(
+          '[data-slot="stat-strip"] button[aria-pressed="false"]',
+        ),
+        "unpressed CauseStat",
+      );
+      const alreadyPressed = must(
+        host.querySelector<HTMLButtonElement>(
+          '[data-slot="stat-strip"] button[aria-pressed="true"]',
+        ),
+        "pressed CauseStat",
+      );
+
+      const unpressedStyle = getComputedStyle(toggle);
+      const hasVisibleUnpressedBorder =
+        unpressedStyle.borderBottomStyle !== "none" &&
+        Number.parseFloat(unpressedStyle.borderBottomWidth) > 0 &&
+        unpressedStyle.borderBottomColor !== "rgba(0, 0, 0, 0)" &&
+        unpressedStyle.borderBottomColor !== "transparent";
+      expect(hasVisibleUnpressedBorder, "unpressed CauseStat forced-colors border").toBe(false);
+
+      const pressedStyle = getComputedStyle(alreadyPressed);
+      expect(
+        Number.parseFloat(pressedStyle.borderBottomWidth),
+        "pressed CauseStat borderBottomWidth",
+      ).toBeGreaterThanOrEqual(2);
+      expect(pressedStyle.borderBottomStyle, "pressed CauseStat borderBottomStyle").not.toBe(
+        "none",
+      );
+      expect(pressedStyle.borderBottomColor, "pressed CauseStat borderBottomColor").not.toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      expect(pressedStyle.borderBottomColor, "pressed CauseStat borderBottomColor").not.toBe(
+        "transparent",
+      );
+
+      const heightBefore = toggle.getBoundingClientRect().height;
+      await userEvent.click(toggle);
+      await settle();
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+      expect(toggle.getBoundingClientRect().height, "CauseStat height stability").toBe(
+        heightBefore,
+      );
+
+      const toggledStyle = getComputedStyle(toggle);
+      expect(
+        Number.parseFloat(toggledStyle.borderBottomWidth),
+        "toggled CauseStat borderBottomWidth",
+      ).toBeGreaterThanOrEqual(2);
+      expect(toggledStyle.borderBottomStyle, "toggled CauseStat borderBottomStyle").not.toBe(
+        "none",
+      );
+      expect(toggledStyle.borderBottomColor, "toggled CauseStat borderBottomColor").not.toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      expect(toggledStyle.borderBottomColor, "toggled CauseStat borderBottomColor").not.toBe(
+        "transparent",
+      );
+
+      before.focus();
+      await tabTo(toggle);
+      expectForcedFocusOutline(toggle, "focused pressed CauseStat");
+      const focusedStyle = getComputedStyle(toggle);
+      const outlineOffset = Number.parseFloat(focusedStyle.outlineOffset);
+      const outlineWidth = Number.parseFloat(focusedStyle.outlineWidth);
+      const borderBottomWidth = Number.parseFloat(focusedStyle.borderBottomWidth);
+      if (outlineOffset < 0) {
+        expect(
+          Math.abs(outlineOffset) - outlineWidth,
+          "forced-colors focus outline inner gap past bottom border",
+        ).toBeGreaterThanOrEqual(borderBottomWidth);
+      }
+    } finally {
+      await commands.emulateForcedColors(null);
+    }
+
+    await settle();
+    const normalPressed = must(
+      host.querySelector<HTMLButtonElement>('[data-slot="stat-strip"] button[aria-pressed="true"]'),
+      "pressed CauseStat outside forced-colors",
+    );
+    expect(Number.parseFloat(getComputedStyle(normalPressed).borderBottomWidth)).toBe(0);
   });
 });
