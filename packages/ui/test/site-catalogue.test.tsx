@@ -10,6 +10,8 @@ import docHtml from "../../../apps/site/doc.html?raw";
 import docJs from "../../../apps/site/doc.js?raw";
 import indexHtml from "../../../apps/site/index.html?raw";
 import tokensCss from "../../tokens/dist/tokens.css?raw";
+import spaceGroteskLatinUrl from "../src/fonts/space-grotesk-latin.woff2?url";
+import fontsCss from "../src/fonts.css?raw";
 import { contrastOn } from "./contrast";
 import { must } from "./harness";
 
@@ -24,6 +26,7 @@ afterEach(() => {
 function buildSiteHtml(theme: "light" | "dark"): string {
   return indexHtml
     .replace('<link rel="icon" href="/brand/m7kni/mark.svg">', "")
+    .replace(/<link rel="preload"[^>]*>\s*/g, "")
     .replace('<link rel="stylesheet" href="/fonts.css">', "")
     .replace('<link rel="stylesheet" href="/tokens.css">', `<style>${tokensCss}</style>`)
     .replace('<link rel="stylesheet" href="/catalogue.css">', `<style>${catalogueCss}</style>`)
@@ -84,6 +87,7 @@ function buildDocPageHtml(theme: "light" | "dark"): string {
   return docHtml
     .replace("<!-- TITLE -->", "Adopt Orbit in an app or site")
     .replace('<link rel="icon" href="/brand/m7kni/mark.svg">', "")
+    .replace(/<link rel="preload"[^>]*>\s*/g, "")
     .replace('<link rel="stylesheet" href="/fonts.css">', "")
     .replace('<link rel="stylesheet" href="/tokens.css">', `<style>${tokensCss}</style>`)
     .replace('<link rel="stylesheet" href="/catalogue.css">', `<style>${catalogueCss}</style>`)
@@ -366,4 +370,190 @@ describe("Orbit documentation pages accessibility and copy controls", () => {
       );
     });
   }
+});
+
+function buildTokensJumpHtml(fallbackOnlyFontsCss: string): string {
+  const topNavLinks = [
+    '<a href="/tokens/" aria-current="page">Tokens</a>',
+    '<a href="/docs/adoption/">Installation</a>',
+    '<a href="/brand/construction/">Brand</a>',
+  ].join("\n      ");
+
+  const sidebarNav = [
+    '<div class="doc-nav-group">',
+    '<h2 class="doc-nav-heading">Guides</h2>',
+    "<ul>",
+    '<li><a href="/FOUNDATIONS/">Foundations</a></li>',
+    '<li><a href="/tokens/" aria-current="page">Tokens</a></li>',
+    '<li><a href="/docs/adoption/">Installation</a></li>',
+    "</ul>",
+    "</div>",
+  ].join("\n");
+
+  const jumpLabels = [
+    ["status-pairs", "Status pairs"],
+    ["role-pairs", "Role pairs"],
+    ["surfaces", "Surfaces"],
+    ["foregrounds", "Foregrounds"],
+    ["borders", "Borders"],
+    ["status", "Status"],
+    ["diff", "Diff"],
+    ["accent", "Accent"],
+    ["scales", "Scales"],
+  ];
+
+  const articleContent = [
+    '<h1 id="token-reference">Token reference</h1>',
+    '<p class="token-intro">Semantic colour pairs and scale tokens generated from the canonical Orbit sources in light and dark themes.</p>',
+    '<nav class="token-jump" aria-label="Token groups">',
+    ...jumpLabels.map(([id, label]) => `<a class="token-jump-link" href="#${id}">${label}</a>`),
+    "</nav>",
+    '<h2 id="status-pairs">Status pairs</h2>',
+    "<p>Pair each status ink token with its matching status background over artwork or busy surfaces.</p>",
+    '<div class="table-wrap" tabindex="0" role="region" aria-label="Status pairs">',
+    "<table><thead><tr><th>Status</th><th>Light</th><th>Dark</th><th>Foreground</th><th>Background</th></tr></thead>",
+    "<tbody><tr><td><strong>ok</strong></td><td>ok</td><td>ok</td><td><code>--color-status-ok</code></td><td><code>--color-status-ok-bg</code></td></tr></tbody>",
+    "</table>",
+    "</div>",
+  ].join("\n");
+
+  return docHtml
+    .replace("<!-- TITLE -->", "Token reference")
+    .replace('<link rel="icon" href="/brand/m7kni/mark.svg">', "")
+    .replace(/<link rel="preload"[^>]*>\s*/g, "")
+    .replace('<link rel="stylesheet" href="/fonts.css">', `<style>${fallbackOnlyFontsCss}</style>`)
+    .replace('<link rel="stylesheet" href="/tokens.css">', `<style>${tokensCss}</style>`)
+    .replace('<link rel="stylesheet" href="/catalogue.css">', `<style>${catalogueCss}</style>`)
+    .replace('<link rel="stylesheet" href="/doc.css">', `<style>${docCss}</style>`)
+    .replace("<!-- TOP_NAV_LINKS -->", topNavLinks)
+    .replace("<!-- SIDEBAR_NAV -->", sidebarNav)
+    .replace(
+      "<!-- META_LINKS -->",
+      '<a class="raw-link" href="/tokens.css">View raw tokens.css</a>',
+    )
+    .replace("<!-- ARTICLE_CLASS -->", "doc-prose token-reference")
+    .replace("<!-- CONTENT -->", articleContent)
+    .replace(
+      /<script>\s*document\.documentElement\.dataset\.theme[\s\S]*?<\/script>/,
+      '<script>document.documentElement.dataset.theme = "light";</script>',
+    )
+    .replace('<script defer src="/doc.js"></script>', "");
+}
+
+describe("Orbit font preload and fallback metrics", () => {
+  it("preloads Space Grotesk latin before fonts.css in index.html and doc.html", () => {
+    const expectedTag =
+      '<link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>';
+    const stylesheetTag = '<link rel="stylesheet" href="/fonts.css">';
+
+    for (const [name, html] of [
+      ["apps/site/index.html", indexHtml],
+      ["apps/site/doc.html", docHtml],
+    ] as const) {
+      const preloadIdx = html.indexOf(expectedTag);
+      const fontsCssIdx = html.indexOf(stylesheetTag);
+      expect(preloadIdx, `${name} must include ${expectedTag}`).toBeGreaterThan(-1);
+      expect(fontsCssIdx, `${name} must include ${stylesheetTag}`).toBeGreaterThan(-1);
+      expect(preloadIdx, `${name} must preload the font before /fonts.css`).toBeLessThan(
+        fontsCssIdx,
+      );
+    }
+  });
+
+  it("keeps /tokens/ jump navigation on one row with CLS < 0.01 when Space Grotesk swaps in", async () => {
+    // Strip the primary Space Grotesk @font-face rules initially to force a slow-font
+    // fallback paint, while keeping any calibrated Space Grotesk Fallback @font-face rules.
+    const fallbackOnlyFontsCss = fontsCss.replace(
+      /@font-face\s*\{[^}]*font-family:\s*"Space Grotesk"[^}]*\}/g,
+      "",
+    );
+
+    const frame = document.createElement("iframe");
+    frame.title = "Orbit tokens font swap CLS check";
+    frame.style.width = "1280px";
+    frame.style.height = "800px";
+    frame.style.border = "0";
+    frame.style.display = "block";
+    mountedFrames.push(frame);
+
+    const loaded = new Promise<void>((resolve, reject) => {
+      frame.addEventListener("load", () => resolve(), { once: true });
+      frame.addEventListener("error", () => reject(new Error("iframe failed to load")), {
+        once: true,
+      });
+    });
+
+    frame.srcdoc = buildTokensJumpHtml(fallbackOnlyFontsCss);
+    document.body.append(frame);
+    await loaded;
+
+    const doc = must(frame.contentDocument, "iframe contentDocument");
+    const win = must(frame.contentWindow, "iframe contentWindow");
+
+    // Observe layout shifts in the iframe window before Space Grotesk swaps in.
+    let clsTotal = 0;
+    const WinPerfObs = (win as unknown as { PerformanceObserver: typeof PerformanceObserver })
+      .PerformanceObserver;
+    const observer = new WinPerfObs((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+        if (!shift.hadRecentInput) clsTotal += shift.value;
+      }
+    });
+    observer.observe({ type: "layout-shift", buffered: true });
+
+    await doc.fonts.ready;
+    await new Promise((r) => win.requestAnimationFrame(() => win.requestAnimationFrame(r)));
+
+    const measure = () => {
+      const jump = must(doc.querySelector<HTMLElement>(".token-jump"), ".token-jump");
+      const h2 = must(doc.querySelector<HTMLElement>("#status-pairs"), "#status-pairs");
+      const links = [...doc.querySelectorAll<HTMLElement>(".token-jump-link")];
+      const rows = new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size;
+      return {
+        rows,
+        jumpHeight: Math.round(jump.getBoundingClientRect().height),
+        h2Top: Math.round(h2.getBoundingClientRect().top),
+      };
+    };
+
+    const beforeSwap = measure();
+
+    // Now simulate Space Grotesk finishing download and swapping in.
+    const resolvedWoff2Url = new URL(spaceGroteskLatinUrl, window.location.href).href;
+    const style = doc.createElement("style");
+    style.textContent = `
+      @font-face {
+        font-family: "Space Grotesk";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 300 700;
+        src: url(${resolvedWoff2Url}) format("woff2-variations");
+      }
+    `;
+    doc.head.append(style);
+
+    await doc.fonts.load('600 13px "Space Grotesk"');
+    await doc.fonts.ready;
+    await new Promise((r) => win.requestAnimationFrame(() => win.requestAnimationFrame(r)));
+    await new Promise((r) => setTimeout(r, 50));
+
+    const afterSwap = measure();
+    observer.disconnect();
+
+    expect(
+      beforeSwap.rows,
+      `expected 1 row in .token-jump before swap, got ${JSON.stringify({ beforeSwap, afterSwap })}`,
+    ).toBe(1);
+    expect(afterSwap.rows).toBe(1);
+    expect(
+      Math.abs(afterSwap.jumpHeight - beforeSwap.jumpHeight),
+      `expected <=1px jump nav height delta, got before=${beforeSwap.jumpHeight} after=${afterSwap.jumpHeight}`,
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(afterSwap.h2Top - beforeSwap.h2Top),
+      `expected <=1px #status-pairs shift, got before=${beforeSwap.h2Top} after=${afterSwap.h2Top}`,
+    ).toBeLessThanOrEqual(1);
+    expect(clsTotal, `expected CLS < 0.01 across font swap, got ${clsTotal}`).toBeLessThan(0.01);
+  });
 });
