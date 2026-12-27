@@ -1,5 +1,6 @@
 // Assembles apps/site/dist from the repo's canonical files. Run via `just site-build`.
 // llms.txt links are rewritten from repo layout to the hosted layout below.
+import { createHash } from "node:crypto";
 import {
   cpSync,
   existsSync,
@@ -171,6 +172,66 @@ export function verifyDistLinks(dist) {
   if (broken.length > 0) {
     throw new Error(`Broken internal links in site dist:\n${broken.join("\n")}`);
   }
+}
+
+function inlineHashes(files, tag) {
+  const pattern = new RegExp(`<${tag}\\b(?![^>]*\\ssrc=)[^>]*>([\\s\\S]*?)</${tag}>`, "g");
+  const hashes = new Set();
+  for (const file of files) {
+    // Browsers hash the text after newline normalisation.
+    const html = readFileSync(file, "utf8").replace(/\r\n?/g, "\n");
+    for (const [, body] of html.matchAll(pattern)) {
+      hashes.add(`'sha256-${createHash("sha256").update(body).digest("base64")}'`);
+    }
+  }
+  return [...hashes].join(" ");
+}
+
+// Writes Cloudflare's `_headers` file. Inline scripts are allowed by the hash of
+// their built text, so editing one needs no change here.
+function writeHeaders(dist, root) {
+  const templates = ["index.html", "doc.html", "404.html"].map((f) => join(root, "apps/site", f));
+  const policy = (scriptHashes, styleSources) =>
+    [
+      "default-src 'self'",
+      `script-src 'self' ${scriptHashes}`,
+      `style-src 'self' ${styleSources}`,
+      "img-src 'self' data:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join("; ");
+
+  const lines = [
+    "/*",
+    `  Content-Security-Policy: ${policy(inlineHashes(templates, "script"), inlineHashes(templates, "style"))}; style-src-attr 'unsafe-inline'`,
+    "  Strict-Transport-Security: max-age=15552000; includeSubDomains; preload",
+    "  X-Content-Type-Options: nosniff",
+    "  X-Frame-Options: SAMEORIGIN",
+    "  Referrer-Policy: strict-origin-when-cross-origin",
+    "  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()",
+  ];
+
+  const storybook = join(dist, "storybook");
+  if (existsSync(storybook)) {
+    const pages = readdirSync(storybook)
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => join(storybook, f));
+    // Storybook adds <style> elements at run time, so its styles cannot be listed
+    // by hash. Detach first: Cloudflare would otherwise send both policies.
+    lines.push(
+      "",
+      "/storybook/*",
+      "  ! Content-Security-Policy",
+      `  Content-Security-Policy: ${policy(inlineHashes(pages, "script"), "'unsafe-inline'")}`,
+    );
+  }
+
+  // Cloudflare ignores longer lines.
+  const long = lines.find((line) => line.length > 2000);
+  if (long) throw new Error(`_headers line is over 2000 characters: ${long.slice(0, 80)}`);
+  writeFileSync(join(dist, "_headers"), `${lines.join("\n")}\n`);
 }
 
 export function buildSite(
@@ -466,6 +527,7 @@ export function buildSite(
   // every other m7kni site ships: allow, plus a per-group Content-Signal.
   cpSync(join(root, "apps/site/robots.txt"), join(dist, "robots.txt"));
 
+  writeHeaders(dist, root);
   verifyDistLinks(dist);
 
   const count = readdirSync(dist, { recursive: true }).length;

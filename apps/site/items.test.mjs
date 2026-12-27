@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -174,6 +175,55 @@ test("AC1, AC2 & AC4: buildSite links catalogue entries to /items/<name>/ with i
         `missing story file for ${item.name}`,
       );
     }
+  } finally {
+    rmSync(scratchDist, { recursive: true, force: true });
+    rmSync(scratchStorybook, { recursive: true, force: true });
+  }
+});
+
+test("buildSite writes _headers whose policies allow exactly the inline scripts it ships", () => {
+  const scratchDist = join(tmpdir(), `site-headers-dist-${process.pid}`);
+  const scratchStorybook = join(tmpdir(), `site-headers-sb-${process.pid}`);
+  const registry = JSON.parse(readFileSync(join(repoRoot, "packages/ui/registry.json"), "utf8"));
+  createFixtureStorybook(scratchStorybook, registry.items);
+  writeFileSync(join(scratchStorybook, "iframe.html"), "<script>window.preview = 1;</script>");
+
+  const inlineScripts = (file) =>
+    [...readFileSync(file, "utf8").matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+      ([, body]) => `'sha256-${createHash("sha256").update(body).digest("base64")}'`,
+    );
+
+  try {
+    const { dist } = buildSite(repoRoot, { dist: scratchDist, storybookDir: scratchStorybook });
+    const headers = readFileSync(join(dist, "_headers"), "utf8");
+    const [site, storybook] = headers.split("/storybook/*");
+    const scriptSrc = (rule) => rule.match(/script-src ([^;\n]+)/)[1].split(" ");
+
+    for (const name of [
+      "Content-Security-Policy",
+      "Strict-Transport-Security",
+      "X-Content-Type-Options",
+      "X-Frame-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+    ]) {
+      assert.match(site, new RegExp(`^  ${name}: \\S`, "m"));
+    }
+    // Other sites read the registry and token files.
+    assert.doesNotMatch(headers, /Cross-Origin-Resource-Policy/);
+
+    for (const page of ["index.html", "404.html", "tokens/index.html", "items/button/index.html"]) {
+      const hashes = inlineScripts(join(dist, page));
+      assert.equal(hashes.length, 1, page);
+      assert.ok(scriptSrc(site).includes(hashes[0]), `${page} theme script is not allowed`);
+    }
+    assert.doesNotMatch(scriptSrc(site).join(" "), /unsafe/);
+
+    assert.match(storybook, /! Content-Security-Policy\n/);
+    assert.deepEqual(scriptSrc(storybook), [
+      "'self'",
+      ...inlineScripts(join(dist, "storybook/iframe.html")),
+    ]);
   } finally {
     rmSync(scratchDist, { recursive: true, force: true });
     rmSync(scratchStorybook, { recursive: true, force: true });
