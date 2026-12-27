@@ -170,7 +170,7 @@ jobs:
 
       - name: Set up uv
         if: steps.validate.outputs.mode == 'tokens'
-        uses: rknightion/.github/.github/actions/setup-uv@2a7445a6d28b0e02e7cc315ec42d1e670746f35e # v1.68.0
+        uses: rknightion/.github/.github/actions/setup-uv@3d77032df47706a708540206e0ed9b9fabe2661a # v1.68.1
 
       - name: Sync locked Python tooling
         if: steps.validate.outputs.mode == 'tokens'
@@ -181,7 +181,7 @@ jobs:
 
       - name: Set up just
         if: steps.validate.outputs.mode == 'tokens'
-        uses: rknightion/.github/.github/actions/setup-just@2a7445a6d28b0e02e7cc315ec42d1e670746f35e # v1.68.0
+        uses: rknightion/.github/.github/actions/setup-just@3d77032df47706a708540206e0ed9b9fabe2661a # v1.68.1
 
       - name: Run token contrast gate
         if: steps.validate.outputs.mode == 'tokens'
