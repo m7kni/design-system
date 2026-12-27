@@ -218,10 +218,12 @@ test("buildSite writes _headers whose policies allow exactly the inline scripts 
       assert.ok(scriptSrc(site).includes(hashes[0]), `${page} theme script is not allowed`);
     }
     assert.doesNotMatch(scriptSrc(site).join(" "), /unsafe/);
+    assert.ok(scriptSrc(site).includes("https://static.cloudflareinsights.com"));
 
     assert.match(storybook, /! Content-Security-Policy\n/);
     assert.deepEqual(scriptSrc(storybook), [
       "'self'",
+      "https://static.cloudflareinsights.com",
       ...inlineScripts(join(dist, "storybook/iframe.html")),
     ]);
   } finally {
