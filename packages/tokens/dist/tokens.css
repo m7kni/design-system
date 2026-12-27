@@ -22,8 +22,8 @@
   --row-table: 36px;
   --row-quiet: 28px;
   --row-narrow: 44px;
-  --font-family-sans: 'Space Grotesk', system-ui, sans-serif;
-  --font-family-mono: 'Space Grotesk', ui-monospace, monospace;
+  --font-family-sans: 'Space Grotesk', 'Space Grotesk Fallback', system-ui, sans-serif;
+  --font-family-mono: 'Space Grotesk', 'Space Grotesk Fallback', ui-monospace, monospace;
   --font-size-2xs: 11px;
   --font-size-xs: 12px;
   --font-size-sm: 13px;
