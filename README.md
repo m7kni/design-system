@@ -29,17 +29,18 @@ the Tailwind source directive):
 @import "@m7kni/ui/theme.css";
 ```
 
-To copy editable component source from the public shadcn registry instead of installing the npm
-package, pass full registry URLs:
+To copy editable component source, use a shadcn project configured for Base UI and Phosphor icons.
+See the [registry prerequisites](docs/adoption.md#copy-components-from-the-registry), then pass full
+URLs from the [Orbit registry](https://design.m7kni.io/r/registry.json):
 
 ```sh
 npx shadcn add https://design.m7kni.io/r/theme.json
 npx shadcn add https://design.m7kni.io/r/list-page.json https://design.m7kni.io/r/status-word.json
 ```
 
-For CSS variables or SwiftUI tokens alone, install `@m7kni/tokens@3`. See
-[docs/adoption.md](docs/adoption.md) for v3 upgrades, static sites, self-hosted fonts and SwiftUI
-integration.
+For CSS variables alone, install `@m7kni/tokens@3` and import `@m7kni/tokens/tokens.css`. Follow the
+[adoption guide](docs/adoption.md) for [static pages and fonts](docs/adoption.md#static-pages-and-fonts),
+[SwiftUI colours and scales](docs/adoption.md#swiftui) and v3 upgrades.
 
 ## Architecture
 
