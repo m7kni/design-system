@@ -346,14 +346,20 @@ test("ci-success gates pull requests on strict preview site assembly and Wrangle
   assert.ok(ciSuccess, "ci.yml must define ci-success");
   assert.equal(ciSuccess.if, "always()", "ci-success must run with if: always()");
   assert.ok(ciSuccess.needs.length > 0, "ci-success must declare needs");
+  for (const requiredJob of ["check", "actionlint", "zizmor", "privacy-sweep"]) {
+    assert.ok(ciSuccess.needs.includes(requiredJob), `ci-success must gate on ${requiredJob}`);
+  }
 
-  const ciSuccessRun = ciSuccess.steps.map((s) => s.run).join("\n");
   for (const neededJob of ciSuccess.needs) {
-    assert.match(
-      ciSuccessRun,
-      new RegExp(`needs\\.${neededJob}\\.result`),
-      `ci-success must check needs.${neededJob}.result`,
-    );
+    const resultRe = new RegExp(`needs\\.${neededJob}\\.result`);
+    const checked = ciSuccess.steps.some((step) => {
+      if (resultRe.test(step.run)) return true;
+      return Object.entries(step.env).some(
+        ([envName, envVal]) =>
+          resultRe.test(envVal) && new RegExp(`\\$(?:\\{)?${envName}\\b`).test(step.run),
+      );
+    });
+    assert.ok(checked, `ci-success must check needs.${neededJob}.result`);
   }
 
   const gatedJobs = ciSuccess.needs.map((id) => ci.jobs.get(id)).filter(Boolean);
