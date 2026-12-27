@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.2.3](https://github.com/m7kni/design-system/compare/ui-v3.2.2...ui-v3.2.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ui:** render visible forced-colors pressed border on CauseStat ([#56](https://github.com/m7kni/design-system/issues/56)) ([125865f](https://github.com/m7kni/design-system/commit/125865fc11ea7d56723ee2a12b36e14d8fb6d695))
+
+
+### Performance Improvements
+
+* **site:** preload Space Grotesk and add metric-matched fallback to eliminate token-page CLS ([#61](https://github.com/m7kni/design-system/issues/61)) ([5fb21f2](https://github.com/m7kni/design-system/commit/5fb21f2eb3ef9c797340fc6a20a7824b04f72cf3))
+
 ## [3.2.2](https://github.com/m7kni/design-system/compare/ui-v3.2.1...ui-v3.2.2) (2026-12-26)
 
 
