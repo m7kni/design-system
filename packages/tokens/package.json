@@ -1,6 +1,6 @@
 {
   "name": "@m7kni/tokens",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"

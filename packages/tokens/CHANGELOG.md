@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.3](https://github.com/m7kni/design-system/compare/tokens-v3.0.2...tokens-v3.0.3) (2026-12-27)
+
+
+### Performance Improvements
+
+* **site:** preload Space Grotesk and add metric-matched fallback to eliminate token-page CLS ([#61](https://github.com/m7kni/design-system/issues/61)) ([5fb21f2](https://github.com/m7kni/design-system/commit/5fb21f2eb3ef9c797340fc6a20a7824b04f72cf3))
+
 ## 3.0.2 (2026-12-24)
 
 
