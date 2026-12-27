@@ -1,0 +1,9 @@
+name: seeded-fault-51
+on:
+  workflow_dispatch:
+jobs:
+  fault:
+    runs-on: ubuntu-latest
+    nonexistent-key: true
+    steps:
+      - uses: actions/checkout@v4
