@@ -64,7 +64,7 @@ function CauseStat({ status, cause, summary, pressed, onPressedChange, href }: C
       className={cn(
         CELL,
         CELL_ACTION,
-        "aria-pressed:bg-selected aria-pressed:shadow-[inset_0_-2px_0_var(--color-bg-accent)]",
+        "aria-pressed:bg-selected aria-pressed:shadow-[inset_0_-2px_0_var(--color-bg-accent)] forced-colors:focus-visible:-outline-offset-5 forced-colors:aria-pressed:border-b-2 forced-colors:aria-pressed:border-b-current forced-colors:aria-pressed:pb-2.5",
       )}
     >
       {body}
