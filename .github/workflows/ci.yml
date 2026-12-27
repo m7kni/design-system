@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - uses: rknightion/.github/.github/actions/setup-just@cff40208a9ed509eeb4c02535f7557d5cfbc03c2 # v1.69.5
+      - uses: rknightion/.github/.github/actions/setup-just@c878e450337539cd441bb26e35424fbbed28108d # v1.69.7
       - name: Install dependencies
         run: |
           npm ci --prefix packages/tokens --no-fund --no-audit
@@ -32,7 +32,7 @@ jobs:
           npm ci --prefix apps/site --no-fund --no-audit
       - name: Install the test browser
         run: cd packages/ui && npx playwright install --with-deps chromium
-      - uses: rknightion/.github/.github/actions/setup-uv@cff40208a9ed509eeb4c02535f7557d5cfbc03c2 # v1.69.5
+      - uses: rknightion/.github/.github/actions/setup-uv@c878e450337539cd441bb26e35424fbbed28108d # v1.69.7
       - name: Sync locked Python tooling
         run: uv sync --locked
       - name: Gate
@@ -43,14 +43,14 @@ jobs:
   actionlint:
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/actionlint.yml@cff40208a9ed509eeb4c02535f7557d5cfbc03c2 # v1.69.5
+    uses: rknightion/.github/.github/workflows/actionlint.yml@c878e450337539cd441bb26e35424fbbed28108d # v1.69.7
 
   zizmor:
     permissions:
       contents: read
       security-events: write # upload SARIF on push
       actions: read # match the reusable's declared job permissions
-    uses: rknightion/.github/.github/workflows/zizmor.yml@cff40208a9ed509eeb4c02535f7557d5cfbc03c2 # v1.69.5
+    uses: rknightion/.github/.github/workflows/zizmor.yml@c878e450337539cd441bb26e35424fbbed28108d # v1.69.7
     with:
       enforce: true
 
@@ -58,7 +58,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@cff40208a9ed509eeb4c02535f7557d5cfbc03c2 # v1.69.5
+    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@c878e450337539cd441bb26e35424fbbed28108d # v1.69.7
 
   ci-success:
     name: ci-success
