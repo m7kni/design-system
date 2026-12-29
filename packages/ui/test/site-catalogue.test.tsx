@@ -9,6 +9,7 @@ import docCss from "../../../apps/site/doc.css?raw";
 import docHtml from "../../../apps/site/doc.html?raw";
 import docJs from "../../../apps/site/doc.js?raw";
 import indexHtml from "../../../apps/site/index.html?raw";
+import themeJs from "../../../apps/site/theme.js?raw";
 import tokensCss from "../../tokens/dist/tokens.css?raw";
 import spaceGroteskLatinUrl from "../src/fonts/space-grotesk-latin.woff2?url";
 import fontsCss from "../src/fonts.css?raw";
@@ -38,6 +39,7 @@ function buildSiteHtml(theme: "light" | "dark"): string {
       /<script>\s*document\.documentElement\.dataset\.theme[\s\S]*?<\/script>/,
       `<script>document.documentElement.dataset.theme = "${theme}";</script>`,
     )
+    .replace('<script defer src="/theme.js"></script>', `<script>${themeJs}</script>`)
     .replace(
       '<script defer src="/catalogue.js"></script>',
       `<script type="module">${catalogueJs}</script>`,
@@ -100,6 +102,7 @@ function buildDocPageHtml(theme: "light" | "dark"): string {
       /<script>\s*document\.documentElement\.dataset\.theme[\s\S]*?<\/script>/,
       `<script>document.documentElement.dataset.theme = "${theme}";</script>`,
     )
+    .replace('<script defer src="/theme.js"></script>', `<script>${themeJs}</script>`)
     .replace('<script defer src="/doc.js"></script>', `<script type="module">${docJs}</script>`);
 }
 
@@ -437,6 +440,7 @@ function buildTokensJumpHtml(fallbackOnlyFontsCss: string): string {
       /<script>\s*document\.documentElement\.dataset\.theme[\s\S]*?<\/script>/,
       '<script>document.documentElement.dataset.theme = "light";</script>',
     )
+    .replace('<script defer src="/theme.js"></script>', "")
     .replace('<script defer src="/doc.js"></script>', "");
 }
 

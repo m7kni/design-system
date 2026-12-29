@@ -4,7 +4,6 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import vm from "node:vm";
 import { buildSite } from "./build.mjs";
 import {
   assertRegistryDescriptions,
@@ -13,6 +12,7 @@ import {
   loadStorybookIndex,
   storiesForRegistryItem,
 } from "./items.mjs";
+import { runPageScripts } from "./test/run-page-scripts.mjs";
 
 const repoRoot = join(import.meta.dirname, "..", "..");
 
@@ -254,8 +254,6 @@ test("buildSite fails with requirePreviews when Storybook build or story is miss
 });
 
 test("doc.js syncs Storybook preview iframe theme and switches stories", () => {
-  const docJs = readFileSync(join(repoRoot, "apps/site/doc.js"), "utf8");
-
   function makeElement(attrs = {}) {
     const map = new Map(Object.entries(attrs));
     const listeners = {};
@@ -320,7 +318,7 @@ test("doc.js syncs Storybook preview iframe theme and switches stories", () => {
     clearTimeout,
   };
 
-  vm.runInNewContext(docJs, context);
+  runPageScripts("doc.html", context);
 
   // Initial dark theme updates iframe globals
   assert.match(previewFrame.getAttribute("src"), /globals=theme%3Adark/);

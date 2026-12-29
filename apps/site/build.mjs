@@ -519,7 +519,7 @@ export function buildSite(
       .replace("<!-- Registry items -->", registryLinks.join("\n")),
   );
 
-  for (const file of ["catalogue.css", "catalogue.js", "doc.css", "doc.js"]) {
+  for (const file of ["catalogue.css", "catalogue.js", "doc.css", "doc.js", "theme.js"]) {
     cpSync(join(root, "apps/site", file), join(dist, file));
   }
   cpSync(join(root, "apps/site/404.html"), join(dist, "404.html"));

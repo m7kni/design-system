@@ -3,48 +3,8 @@ const filters = document.querySelector("#filters");
 const rows = Array.from(document.querySelectorAll("[data-group]"));
 const results = document.querySelector("#results");
 const reset = document.querySelector("#reset");
-const theme = document.querySelector("#theme");
-const root = document.documentElement;
-const THEME_KEY = "m7kni-theme";
 
-function readSavedTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === "light" || saved === "dark" ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveTheme(value) {
-  try {
-    localStorage.setItem(THEME_KEY, value);
-  } catch {}
-}
-
-function resolveInitialTheme() {
-  const saved = readSavedTheme();
-  if (saved) return saved;
-  if (root.dataset.theme === "dark" || root.dataset.theme === "light") {
-    return root.dataset.theme;
-  }
-  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-function setTheme(value, { persist = false } = {}) {
-  const next = value === "dark" ? "dark" : "light";
-  root.dataset.theme = next;
-  root.style.colorScheme = next;
-  theme.textContent = next === "dark" ? "Light mode" : "Dark mode";
-  if (persist) saveTheme(next);
-}
-
-setTheme(resolveInitialTheme());
-theme.addEventListener("click", () =>
-  setTheme(root.dataset.theme === "dark" ? "light" : "dark", { persist: true }),
-);
+globalThis.initSiteTheme();
 
 function filter(selected = filters.querySelector('[aria-pressed="true"]')) {
   const query = input.value.trim().toLowerCase();
@@ -79,4 +39,4 @@ document.addEventListener("keydown", (event) => {
   }
 });
 filter();
-for (const element of [input, filters, theme]) element.hidden = false;
+for (const element of [input, filters]) element.hidden = false;
