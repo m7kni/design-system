@@ -85,7 +85,7 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover text-popover-foreground shadow-md ring-1 ring-strong data-[align-trigger=true]:animate-none transition-transform duration-(--duration-base) ease-(--ease-glide) data-starting-style:-translate-y-1 data-ending-style:-translate-y-1 motion-reduce:transition-none",
+            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-xl bg-popover text-popover-foreground shadow-md ring-1 ring-strong forced-colors:border forced-colors:border-[CanvasText] data-[align-trigger=true]:animate-none transition-transform duration-(--duration-base) ease-(--ease-glide) data-starting-style:-translate-y-1 data-ending-style:-translate-y-1 motion-reduce:transition-none",
             className,
           )}
           {...props}
