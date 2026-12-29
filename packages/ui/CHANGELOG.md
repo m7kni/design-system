@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.4](https://github.com/m7kni/design-system/compare/ui-v3.2.3...ui-v3.2.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* preserve overlay and meter edges and link tooltip descriptions ([#81](https://github.com/m7kni/design-system/issues/81)) ([cf9ce24](https://github.com/m7kni/design-system/commit/cf9ce24eaf7f216b0144861bf6535747ec72fe16))
+
 ## [3.2.3](https://github.com/m7kni/design-system/compare/ui-v3.2.2...ui-v3.2.3) (2026-12-27)
 
 
