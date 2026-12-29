@@ -12,8 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import vm from "node:vm";
 import { buildSite } from "./build.mjs";
+import { runPageScripts } from "./test/run-page-scripts.mjs";
 import { loadTokenReferenceData, renderTokenReferenceHtml, tokenPathToCssVar } from "./tokens.mjs";
 
 const repoRoot = join(import.meta.dirname, "..", "..");
@@ -222,7 +222,6 @@ test("renderTokenReferenceHtml detects circular references", () => {
 });
 
 test("doc.js enables token copy controls and copies CSS variable name with live status announcement", async () => {
-  const docJs = readFileSync(join(repoRoot, "apps", "site", "doc.js"), "utf8");
   const copied = [];
   const statusEl = { textContent: "" };
   const themeEl = { textContent: "", hidden: true, addEventListener() {} };
@@ -274,7 +273,7 @@ test("doc.js enables token copy controls and copies CSS variable name with live 
     clearTimeout() {},
   };
 
-  vm.runInNewContext(docJs, context);
+  runPageScripts("doc.html", context);
 
   assert.equal(button.hidden, false);
   await button.click();

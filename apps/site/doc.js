@@ -1,36 +1,8 @@
-const theme = document.querySelector("#theme");
 const root = document.documentElement;
-const THEME_KEY = "m7kni-theme";
 const status = document.querySelector("#copy-status");
 const previewFrame = document.querySelector(".item-preview-frame");
 const storybookLinks = Array.from(document.querySelectorAll(".item-storybook-link"));
 const storyTabs = Array.from(document.querySelectorAll("[data-story-select]"));
-
-function readSavedTheme() {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === "light" || saved === "dark" ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveTheme(value) {
-  try {
-    localStorage.setItem(THEME_KEY, value);
-  } catch {}
-}
-
-function resolveInitialTheme() {
-  const saved = readSavedTheme();
-  if (saved) return saved;
-  if (root.dataset.theme === "dark" || root.dataset.theme === "light") {
-    return root.dataset.theme;
-  }
-  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
 
 function syncPreview(storyId, themeValue) {
   if (!previewFrame) return;
@@ -64,24 +36,7 @@ function syncPreview(storyId, themeValue) {
   }
 }
 
-function setTheme(value, { persist = false } = {}) {
-  const next = value === "dark" ? "dark" : "light";
-  root.dataset.theme = next;
-  root.style.colorScheme = next;
-  if (theme) {
-    theme.textContent = next === "dark" ? "Light mode" : "Dark mode";
-  }
-  if (persist) saveTheme(next);
-  syncPreview(null, next);
-}
-
-setTheme(resolveInitialTheme());
-if (theme) {
-  theme.addEventListener("click", () =>
-    setTheme(root.dataset.theme === "dark" ? "light" : "dark", { persist: true }),
-  );
-  theme.hidden = false;
-}
+globalThis.initSiteTheme((next) => syncPreview(null, next));
 
 for (const tab of storyTabs) {
   tab.addEventListener("click", (event) => {

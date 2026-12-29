@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
+import { runPageScripts } from "./test/run-page-scripts.mjs";
 
 const repoRoot = join(import.meta.dirname, "..", "..");
 
@@ -82,7 +83,6 @@ function makeButton(attrs = {}) {
 }
 
 function mountCatalogue({ prefersDark = false, storage, initialTheme } = {}) {
-  const catalogueJs = readFileSync(join(repoRoot, "apps/site/catalogue.js"), "utf8");
   const rootEl = { dataset: initialTheme ? { theme: initialTheme } : {}, style: {} };
   const themeBtn = makeButton();
   const allFilterBtn = makeButton({ "aria-pressed": "true" });
@@ -128,14 +128,13 @@ function mountCatalogue({ prefersDark = false, storage, initialTheme } = {}) {
     localStorage: storage,
   };
 
-  vm.runInNewContext(catalogueJs, context);
+  runPageScripts("index.html", context);
   return { rootEl, themeBtn };
 }
 
-function mountDoc({ prefersDark = false, storage, initialTheme } = {}) {
-  const docJs = readFileSync(join(repoRoot, "apps/site/doc.js"), "utf8");
+function mountDoc({ prefersDark = false, storage, initialTheme, hasThemeButton = true } = {}) {
   const rootEl = { dataset: initialTheme ? { theme: initialTheme } : {}, style: {} };
-  const themeBtn = makeButton();
+  const themeBtn = hasThemeButton ? makeButton() : null;
   const previewFrame = makeButton({
     src: "/storybook/iframe.html?id=ui-button--default&viewMode=story&globals=theme:light",
   });
@@ -165,7 +164,7 @@ function mountDoc({ prefersDark = false, storage, initialTheme } = {}) {
     clearTimeout,
   };
 
-  vm.runInNewContext(docJs, context);
+  runPageScripts("doc.html", context);
   return { rootEl, themeBtn, previewFrame };
 }
 
@@ -176,16 +175,19 @@ test("theme choice saved on toggle persists across index, doc, and 404 head scri
   const initial = runHeadScript("index.html", { prefersDark: false, storage });
   assert.equal(initial, "light");
   const catalogue = mountCatalogue({ prefersDark: false, storage, initialTheme: initial });
+  assert.equal(catalogue.themeBtn.hidden, false);
   catalogue.themeBtn.click();
   assert.equal(catalogue.rootEl.dataset.theme, "dark");
+  assert.equal(catalogue.rootEl.style.colorScheme, "dark");
   assert.equal(catalogue.themeBtn.textContent, "Light mode");
-  assert.ok(storage.store.size > 0, "expected manual toggle to persist theme in localStorage");
+  assert.equal(storage.store.get("m7kni-theme"), "dark");
 
   // Navigating to a doc page applies dark before first paint and syncs Storybook iframe
   const docTheme = runHeadScript("doc.html", { prefersDark: false, storage });
   assert.equal(docTheme, "dark");
   const doc = mountDoc({ prefersDark: false, storage, initialTheme: docTheme });
   assert.equal(doc.rootEl.dataset.theme, "dark");
+  assert.equal(doc.themeBtn.hidden, false);
   assert.equal(doc.themeBtn.textContent, "Light mode");
   assert.match(doc.previewFrame.getAttribute("src"), /globals=theme%3Adark/);
 
@@ -195,6 +197,7 @@ test("theme choice saved on toggle persists across index, doc, and 404 head scri
   // Toggling back to light on doc page overrides OS dark mode on reload across all pages
   doc.themeBtn.click();
   assert.equal(doc.rootEl.dataset.theme, "light");
+  assert.equal(doc.rootEl.style.colorScheme, "light");
   assert.equal(doc.themeBtn.textContent, "Dark mode");
   assert.match(doc.previewFrame.getAttribute("src"), /globals=theme%3Alight/);
 
@@ -214,13 +217,7 @@ test("head scripts and page scripts fall back to OS preference when storage is e
     assert.equal(runHeadScript(file, { prefersDark: true, storage: empty }), "dark");
   }
 
-  // Write a valid theme first to locate the storage key, then corrupt it to an invalid value
-  const invalid = makeStorage();
-  const catalogue = mountCatalogue({ prefersDark: false, storage: invalid, initialTheme: "light" });
-  catalogue.themeBtn.click();
-  for (const key of invalid.store.keys()) {
-    invalid.store.set(key, "sepia");
-  }
+  const invalid = makeStorage({ "m7kni-theme": "sepia" });
 
   for (const file of ["index.html", "doc.html", "404.html"]) {
     assert.equal(runHeadScript(file, { prefersDark: false, storage: invalid }), "light");
@@ -229,6 +226,13 @@ test("head scripts and page scripts fall back to OS preference when storage is e
 
   const doc = mountDoc({ prefersDark: true, storage: invalid });
   assert.equal(doc.rootEl.dataset.theme, "dark");
+  assert.match(doc.previewFrame.getAttribute("src"), /globals=theme%3Adark/);
+});
+
+test("doc page initialises its theme and preview without a theme button", () => {
+  const doc = mountDoc({ prefersDark: true, hasThemeButton: false });
+  assert.equal(doc.rootEl.dataset.theme, "dark");
+  assert.equal(doc.rootEl.style.colorScheme, "dark");
   assert.match(doc.previewFrame.getAttribute("src"), /globals=theme%3Adark/);
 });
 
