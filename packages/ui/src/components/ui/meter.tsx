@@ -61,10 +61,13 @@ function Meter({
       <span
         aria-hidden="true"
         data-slot="meter-track"
-        className="h-1.5 w-14 overflow-hidden rounded-full bg-track ring-1 ring-strong"
+        className="h-1.5 w-14 overflow-hidden rounded-full bg-track ring-1 ring-strong forced-colors:outline-1 forced-colors:outline-[CanvasText]"
       >
         <span
-          className={cn("block h-full rounded-full", failed ? "bg-fail" : "bg-warn")}
+          className={cn(
+            "block h-full rounded-full forced-colors:bg-[Highlight]",
+            failed ? "bg-fail" : "bg-warn",
+          )}
           style={{ width: `${pct}%` }}
         />
       </span>

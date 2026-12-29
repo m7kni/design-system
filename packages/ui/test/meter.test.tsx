@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { commands } from "vitest/browser";
 
 import { ListPage, type ListRow } from "@/components/blocks/list-page";
 import { Meter } from "@/components/ui/meter";
@@ -83,6 +84,39 @@ describe("Meter", () => {
       }
     });
   }
+
+  it("keeps the track edge and fill distinct in forced colours", async () => {
+    await commands.emulateForcedColors("active");
+    try {
+      expect(window.matchMedia("(forced-colors: active)").matches).toBe(true);
+      const host = await mount(
+        <div className="bg-canvas">
+          <Meter aria-label="Warning meter" value={4} max={10} failAt={6} />
+          <Meter aria-label="Failing meter" value={8} max={10} failAt={6} />
+        </div>,
+      );
+      const backing = getComputedStyle(must(host.firstElementChild)).backgroundColor;
+      for (const label of ["Warning meter", "Failing meter"]) {
+        const meter = must(host.querySelector(`[aria-label="${label}"]`));
+        const track = must(meter.querySelector('[data-slot="meter-track"]'));
+        const fill = must(track.firstElementChild);
+        const trackStyle = getComputedStyle(track);
+
+        expect(
+          Number.parseFloat(trackStyle.outlineWidth),
+          `${label} track outline`,
+        ).toBeGreaterThanOrEqual(1);
+        expect(contrastOn(trackStyle.outlineColor, backing)).toBeGreaterThanOrEqual(3);
+        expect(fill.getBoundingClientRect().width).toBeGreaterThan(0);
+        expect(
+          contrastOn(getComputedStyle(fill).backgroundColor, trackStyle.backgroundColor),
+          `${label} fill against the track`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    } finally {
+      await commands.emulateForcedColors(null);
+    }
+  });
 
   it("exposes name, value and range in ListPage and keeps zero distinct from unavailable", async () => {
     const rows: ListRow[] = [
