@@ -44,7 +44,7 @@ jobs:
             packages/ui/package-lock.json
 
       - name: Set up just
-        uses: rknightion/.github/.github/actions/setup-just@1a6fe37f1b24cacad3349a65e7731cae6e196542 # v1.72.0
+        uses: rknightion/.github/.github/actions/setup-just@2efa67952feb364ad519f84e2d1401387716f273 # v1.72.1
 
       - name: Install the Worker toolchain
         run: npm ci
@@ -84,7 +84,7 @@ jobs:
           package-manager-cache: false
 
       - name: Set up just
-        uses: rknightion/.github/.github/actions/setup-just@1a6fe37f1b24cacad3349a65e7731cae6e196542 # v1.72.0
+        uses: rknightion/.github/.github/actions/setup-just@2efa67952feb364ad519f84e2d1401387716f273 # v1.72.1
 
       - name: Install the Worker toolchain
         run: npm ci
@@ -100,7 +100,7 @@ jobs:
       # The deploy credential is read for this run and is not stored in GitHub. The role admits only this
       # repository's main branch on a GitHub-hosted runner.
       - name: Read the deploy credential from OpenBao
-        uses: rknightion/.github/.github/actions/bao-secret@1a6fe37f1b24cacad3349a65e7731cae6e196542 # v1.72.0
+        uses: rknightion/.github/.github/actions/bao-secret@2efa67952feb364ad519f84e2d1401387716f273 # v1.72.1
         with:
           role: brewmdm-design-system
           path: brewmdm/design-system
